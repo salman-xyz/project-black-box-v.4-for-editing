@@ -201,8 +201,10 @@
 	// Domain validation
 	function validateDomain() {
 		const allowedDomains = [
+			"localhost",
+			"127.0.0.1",
+			"file://",
 			"project-black-box-nine.vercel.app",
-			"https://project-black-box-two.vercel.app/",
 			"project-black-box-two.vercel.app",
 		];
 
