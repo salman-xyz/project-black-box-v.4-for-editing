@@ -203,6 +203,7 @@
 		const allowedDomains = [
 			"project-black-box-nine.vercel.app",
 			"https://project-black-box-two.vercel.app/",
+			"project-black-box-two.vercel.app",
 		];
 
 		const currentDomain =
