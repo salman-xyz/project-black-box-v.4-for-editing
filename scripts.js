@@ -1,0 +1,1301 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // --- SHARED UTILITIES ---
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    // Theme management
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        localStorage.setItem('theme', theme);
+    }
+
+    themeToggle.addEventListener('click', () => {
+        const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(newTheme);
+    });
+
+    // Initial theme setup
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    // Navigation
+    const navLinks = document.querySelectorAll('.nav-link');
+    const pages = document.querySelectorAll('.page-content');
+
+    function switchPage(pageId) {
+        pages.forEach(page => page.classList.add('hidden'));
+        navLinks.forEach(link => link.classList.remove('active'));
+
+        const targetPage = document.getElementById(pageId);
+        const targetLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+
+        if (targetPage) targetPage.classList.remove('hidden');
+        if (targetLink) targetLink.classList.add('active');
+        
+        const newHash = pageId.replace('-page', '');
+        if(window.location.hash !== `#${newHash}`) {
+            window.location.hash = newHash;
+        }
+    }
+
+    document.body.addEventListener('click', function(e) {
+        if (e.target.matches('.nav-link')) {
+            e.preventDefault();
+            switchPage(e.target.dataset.page);
+        }
+    });
+
+    // Handle initial page load from hash or default to first page
+    function handlePageLoad() {
+        const initialHash = window.location.hash.substring(1);
+        const pageId = initialHash ? `${initialHash}-page` : 'car-ads-page';
+        const targetPage = document.getElementById(pageId);
+        if (targetPage) {
+            switchPage(pageId);
+        } else {
+            switchPage('car-ads-page'); // Fallback to default
+        }
+    }
+    
+    handlePageLoad();
+    window.addEventListener('hashchange', handlePageLoad);
+
+
+    // Price formatting utility
+    function formatPrice(priceInput, withCurrency = true) {
+        if (!priceInput || priceInput.trim() === '') return 'Negotiable';
+        
+        let input = String(priceInput).toLowerCase().trim();
+
+        // If it's already formatted, just return it.
+        if (input.startsWith('$')) {
+            return priceInput;
+        }
+
+        // Handle millions and billions first as they are special text formats
+        if (input.endsWith('m')) {
+            const millionValue = parseFloat(input.slice(0, -1));
+            return isNaN(millionValue) ? 'Negotiable' : (withCurrency ? `$${millionValue} Million` : `${millionValue} Million`);
+        }
+        if (input.endsWith('b')) {
+             const billionValue = parseFloat(input.slice(0, -1));
+            return isNaN(billionValue) ? 'Negotiable' : (withCurrency ? `$${billionValue} Billion` : `${billionValue} Billion`);
+        }
+
+        // Handle thousands and plain numbers
+        let number;
+        if (input.endsWith('k')) {
+            number = parseFloat(input.slice(0, -1)) * 1000;
+        } else {
+            // Strip all non-numeric characters except a potential decimal for parsing
+            number = parseFloat(input.replace(/,/g, '')); // Remove commas if user enters them
+        }
+
+        if(isNaN(number)) return 'Negotiable';
+        
+        // Use German locale for dot as thousands separator
+        return (withCurrency ? '$' : '') + number.toLocaleString('de-DE');
+    }
+
+    // Quantity formatting utility
+    function formatQuantity(qtyInput) {
+        if (!qtyInput) return qtyInput;
+        // Remove existing dots to correctly parse the number, then format it.
+        const number = parseFloat(String(qtyInput).replace(/\./g, ''));
+        if (isNaN(number)) return qtyInput; // Return original if not a number
+        return number.toLocaleString('de-DE');
+    }
+
+    // Copy utility
+    function copyToClipboard(text, button, callback) {
+        if (!text || text.trim() === '' || text.includes('will appear here')) {
+            showNotification('Nothing to copy!', 'error');
+            return;
+        }
+        navigator.clipboard.writeText(text).then(() => {
+            showNotification('Copied to clipboard!');
+            if (callback) callback();
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+            showNotification('Failed to copy text.', 'error');
+        });
+    }
+
+    // Autocomplete utility
+    function setupAutocomplete(inputElement, suggestionsElement, dataList) {
+        inputElement.addEventListener('input', () => {
+            const value = inputElement.value.toLowerCase();
+            suggestionsElement.innerHTML = '';
+            if (!value) {
+                suggestionsElement.classList.add('hidden');
+                return;
+            }
+            const filtered = dataList.filter(item => item.toLowerCase().includes(value));
+            if (filtered.length > 0) {
+                suggestionsElement.classList.remove('hidden');
+                filtered.forEach(item => {
+                    const div = document.createElement('div');
+                    div.textContent = item;
+                    div.addEventListener('click', () => {
+                        inputElement.value = item;
+                        suggestionsElement.classList.add('hidden');
+                        suggestionsElement.innerHTML = '';
+                        
+                        // *** BUG FIX ***
+                        // Manually dispatch an 'input' event to trigger the ad generator
+                        // after selecting a suggestion.
+                        const event = new Event('input', { bubbles: true, cancelable: true });
+                        inputElement.dispatchEvent(event);
+                    });
+                    suggestionsElement.appendChild(div);
+                });
+            } else {
+                suggestionsElement.classList.add('hidden');
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if (e.target !== inputElement) {
+                suggestionsElement.classList.add('hidden');
+            }
+        });
+    }
+    
+    // Notification utility
+    function showNotification(message, type = 'success') {
+        const existing = document.querySelector('.notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 10);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 400);
+        }, 3000);
+    }
+
+
+    // --- CAR ADS LOGIC ---
+    const carNameInput = document.getElementById('carName');
+    const carNameSuggestions = document.getElementById('carNameSuggestions');
+    const carTransactionBtns = document.querySelectorAll('.car-transaction-btn');
+    const carIsTradingCheckbox = document.getElementById('carIsTrading');
+    const tradingCarNameGroup = document.getElementById('tradingCarNameGroup');
+    const tradingCarNameInput = document.getElementById('tradingCarName');
+    const tradingCarNameSuggestions = document.getElementById('tradingCarNameSuggestions');
+    const carPriceInput = document.getElementById('carPrice');
+    const carPriceLabel = document.getElementById('carPriceLabel');
+    const carOutput = document.getElementById('carOutput');
+    const carGenerateBtn = document.getElementById('carGenerateBtn');
+    const carCopyBtn = document.getElementById('carCopyBtn');
+    let carTransactionType = 'Buying';
+    
+    const carNames = ["Adder", "Albany Escalade", "Alpha", "Annis 350Z", "Annis GT-R I", "Annis RX-7 (FD)", "Annis RX-8", "Annis Silvia (S15)", "Annis Skyline GT-R (R34)", "Annis WRX 2004", "Annis ZR-350", "Apocalypse Impaler", "Apocalypse Imperator", "Apocalypse Issi", "Apocalypse Slamvan", "Ardent", "Asbo", "Asea", "Asterope", "Autarch", "Annis RX-7 (VF)", "Baller", "Baller LE LWB", "Baller SG", "Banshee", "Banshee 900R", "Beater Emperor", "Beater Mariachi Tornado", "Beater Surfer", "Beater Tornado", "Benefactor 600SEL (W140)", "Benefactor C63 Coupe (W205)", "Benefactor E420 (W210)", "Benefactor G63 (G770)", "Benefactor GT Black Series", "Benefactor GT-63 (S)", "Benefactor S63 (W222)", "Benefactor Vito (V447)", "Benefactor-AMG C63 (W205)", "Benefactor-AMG GT", "Benefactor-AMG GT 63 (S)", "Benefactor-AMG SL65 (R230)", "Benefactor-Maybach Pullman", "Benefactor-MG VT", "Bestia GTS", "Bison", "Blade", "Blista", "Blista Kanjo", "Bodhi", "Bravado Charger 1969", "Bravado Charger SRT", "Bravado Ram 1500", "Bravado Viper 2008", "Brawler", "Brioso R/A", "Buccaneer", "Buffalo", "Bullet", "Burgerfahrzeug Golf GTI Vision", "Burgerfahrzeug Tiguan", "Calico GTF", "Caracara 4x4", "Carbonizzare", "Casco", "Cavalcade", "Cheburek", "Cheetah", "Cheetah Classic", "Chino", "Clique", "Cognoscenti", "Cognoscenti 55", "Cognoscenti Cabrio", "Coil Cybertruck", "Coil H9", "Coil Model S", "Coil Model X", "Coil Roadster", "Comet", "Comet S2", "Comet SR", "Contender", "Coquette", "Coquette Blackfin", "Coquette Classic", "Coquette D10", "Cyclone", "Cypher", "Declasse Camaro 2020", "Declasse Corvette C7", "Declasse Tahoe", "Deveste Eight", "Deviant", "Dilettante", "Dinka NSX 2017", "Dinka RT-3000", "Dominator", "Dominator ASP", "Dominator GTT", "Dominator GTX", "Dominator PiBwasser", "Drift Yosemite", "Dubsta", "Dubsta 6x6", "Dubsta SG", "Dukes", "Elegy Retro Custom", "Elegy RH8", "Ellie", "Emperor", "Emperor LX-570", "Emperor RCF", "Entity XF", "Enus Bentayga", "Enus Continental GT", "Enus Cullinan", "Enus Phantom", "ETR-1", "Euros", "Exemplar", "Enus Spectre", "F620", "Faction", "Felon", "Felon GT", "Feltzer", "Flash GT", "FMJ", "FQ 2", "Fugitive", "Furore GT", "Fusilade", "Futo", "Futo GTX", "Future Shock Issi", "Gallivanter Defender", "Gallivanter Velar", "Gauntlet", "Gauntlet Classic", "Gauntlet Hellfire", "Gauntlet Redwood", "GB200", "Glendale", "GP-1", "Granger", "Grotti Italia (F458)", "Grotti Purosangue", "Growler", "GT 500", "Hermes", "Hotknife", "Huntley S", "Imorgon", "Impaler", "Infernus", "Infernus Classic", "Ingot", "Issi", "Itali GTB", "Itali GTB Custom", "Itali GTO", "Jackal", "JB 700", "Jester", "Jester (Racecar)", "Jester Classic", "Jester RR", "Journey", "Jugular", "Kamacho", "Karin Land Cruiser 200", "Karin Mark 2", "Karin Rav4 2021", "Karin Supra A80", "Karin Tundra 2021", "Khamelion", "Komoda", "Krieger", "Kuruma", "Lampadati Guilia GTA", "Landstalker", "Lynx", "Mamba", "Massacro", "Monroe", "Moonbeam", "Nebula Turbo", "Neon", "Nero", "Nero Custom", "Nightshade", "Novak", "Obey A6", "Obey A8", "Obey Q60", "Obey Q8", "Obey R8", "Obey RS6", "Obey RS7", "Obey S8 (D4)", "Ocelot DBS GT Zagato", "Ocelot Eletre", "Ocelot F-Type R", "Ocelot V12 Speedster", "Ocelot Vanquish Zagato SB", "Ocelot Victor", "Ocelot XE SV Project 8", "Octavia RS", "Oracle", "Osiris", "Panto", "Paragon R", "Pariah", "Patriot", "Patriot Stretch", "Pegassi Huayra BC", "Pegassi Performante (LP640)", "Penetrator", "Penumbra", "Pfister 911", "Pfister 918 Spyder", "Pfister Panamera", "Pfister Taycan", "Pheonix", "Picador", "Prairie", "Premier", "Previon", "Progen P1", "Pfister 811", "Raiden", "Rancher XL", "Rapid GT", "Raptor", "Rat-Loader", "Rat-Truck", "RE-7B", "Reaper", "Rebel", "Rebla GTS", "Regina", "Remus", "Revolter", "Rhapsody", "Riata", "Rocoto", "Ruiner", "Rumpo", "Ruston", "Rusty Rebel", "Sabre Turbo", "Sandking SWB", "Sandking XL", "SC-1", "Schafter", "Schafter LWB", "Schafter LWB (Armored)", "Schafter V12", "Schlagen GT", "Schwarzer", "Seminole", "Sentinel Classic", "Sentinel XS", "Serrano", "Seven-70", "Shelby GT500", "Slamvan", "Slamvan Custom", "Specter", "Stafford", "StafVapid", "Stalion", "Stinger", "Stinger GT", "Stirling GT", "Streiter", "Stretch", "Sultan", "Sultan Classic", "Sultan RS", "Sultan RS Classic", "Super Diamond", "Surano", "Surge", "Swinger", "T-20", "Tailgater", "Tailgater S", "Taipan", "Tampa", "Tempesta", "Tezeract", "Thrax", "Tigon", "Torero", "Toros", "Tropos Rallye", "Truffade Chiron", "Tulip", "Turismo Classic", "Turismo R", "Tyrant", "Tyrus", "Ubermacht 760 (LI)", "Ubermacht I8", "Ubermacht M3 (E46)", "Ubermacht M3 (G80)", "Ubermacht M3 CS", "Ubermacht M4 (G82)", "Ubermacht M4 (GTS)", "Ubermacht M5 (CS)", "Ubermacht M5 (E34)", "Ubermacht M5 (E60)", "Ubermacht M5 (F90)", "Ubermacht M8 (F91)", "Ubermacht X5 (E70)", "Ubermacht X5 (G05)", "Ubermacht X5-M (F95)", "Ubermacht X6-M (E71)", "Ubermacht X6-M 2021", "Ubermacht X7 (G07)", "V-STR", "Vacca", "Vagner", "Vamos", "Vapid Mustang GT500", "Vapid Raptor (F150)", "Vectre", "Velierer", "Vigero", "Virgo", "Virgo Classic", "Visione", "Voltic", "Voodoo", "Voodoo Custom", "Warrener", "Warrener HKR", "Washington", "Windsor", "Windsor Drop", "X80 Proto", "XA-21", "XLS", "XLS (Armored)", "Yosemite", "Yosemite Rancher", "Z-Type", "Zentorno", "Zion", "Zion Cabrio", "Zion Classic", "Zorrusso", "9F", "9F Cabrio", "Akuma", "Apocalypse Deathbike", "Avarus", "Bagger", "Bati 801", "Bati 801RR", "BF-400", "Blazer", "Blazer Lifeguard", "BMX", "Carbon RS", "Chimera", "Cliffhanger", "Cruiser", "Daemon", "Defiler", "Diabolus", "Diabolus Custom", "Double-T", "Faggio", "FCR 1000", "FCR 1000 Custom", "Future Shock Deathbike", "Gargoyle", "Hakuchou", "Hakuchou Drag", "Hexer", "Innovation", "Manchez", "Nemesis", "Nightblade", "PCJ-600", "Rat Bike", "Ruffian", "Sanchez", "Sanctus", "Shotaro", "Sovereign", "Street Blazer", "Thrust", "Tri-Cycles Race Bike", "Vader", "Vindicator", "Vortex", "Whippet Race Bike", "Wolfsbane", "Zombie Chopper", "Dinghy", "Dinghy (2-Seater)", "Dinghy (Yacht)", "Jetmax", "Marquis", "SeaShark", "Speeder", "Squalo", "Suntrap", "Toro", "Tropic", "Alpha-Z1", "Cuban 800", "Dodo", "Duster", "Howard NX-25", "Luxor", "Luxor Deluxe", "Malard", "Mammatus", "Microlight", "Nimbus", "P-45 Nokota", "V-65 Molotok", "Velum", "Buzzard", "Frogger", "Maverick", "Sparrow", "SuperVolito Carbon", "Swift Deluxe", "Volatus"];
+    setupAutocomplete(carNameInput, carNameSuggestions, carNames);
+    setupAutocomplete(tradingCarNameInput, tradingCarNameSuggestions, carNames);
+
+    carTransactionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            carTransactionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            carTransactionType = btn.dataset.type;
+            carPriceLabel.textContent = carTransactionType === 'Buying' ? 'Budget' : 'Price';
+        });
+    });
+
+    carIsTradingCheckbox.addEventListener('change', () => {
+        const buyingBtn = document.querySelector('.car-transaction-btn[data-type="Buying"]');
+        tradingCarNameGroup.classList.toggle('hidden', !carIsTradingCheckbox.checked);
+        if (carIsTradingCheckbox.checked) {
+            buyingBtn.classList.add('disabled');
+            if (carTransactionType === 'Buying') {
+                document.querySelector('.car-transaction-btn[data-type="Selling"]').click();
+            }
+        } else {
+            buyingBtn.classList.remove('disabled');
+        }
+    });
+
+    function generateCarAd() {
+        const carName = carNameInput.value.trim();
+        if (!carName) {
+            carOutput.textContent = '';
+            return;
+        }
+
+        const isTrading = carIsTradingCheckbox.checked;
+        const tradingCarName = tradingCarNameInput.value.trim();
+        
+        let transactionText = carTransactionType;
+        if (isTrading) {
+            transactionText = "Trading";
+            if(carTransactionType === 'Selling') {
+                transactionText = "Selling or trading";
+            }
+        }
+
+        let configText = '';
+        if (document.getElementById('fullConfig').checked) configText = ' in full configuration';
+        else if (document.getElementById('partialConfig').checked) configText = ' in partial configuration';
+
+        const extras = [
+            { checked: document.getElementById('visualUpgrades').checked, text: 'visual upgrades' },
+            { checked: document.getElementById('carInsurance').checked, text: 'insurance' },
+            { checked: document.getElementById('tuningParts').checked, text: 'tuning parts' },
+            { checked: document.getElementById('turboKit').checked, text: 'turbo kit' },
+            { checked: document.getElementById('driftKit').checked, text: 'drift kit' },
+        ].filter(e => e.checked).map(e => e.text);
+
+        let extrasText = '';
+        if (extras.length > 0) {
+            if (extras.length === 1) extrasText = ` with ${extras[0]}`;
+            else {
+                const lastExtra = extras.pop();
+                extrasText = ` with ${extras.join(', ')} and ${lastExtra}`;
+            }
+        }
+
+        const priceLabel = carTransactionType === 'Buying' ? 'Budget' : 'Price';
+        const formattedPrice = formatPrice(carPriceInput.value);
+
+        let ad = `${transactionText} "${carName}"`;
+        if (isTrading && tradingCarName) {
+             ad = `Selling or trading "${carName}" for "${tradingCarName}"`;
+        }
+        ad += `${configText}${extrasText}.`;
+
+        if (!isTrading || (isTrading && tradingCarName) || carTransactionType === 'Selling') {
+             ad += ` ${priceLabel}: ${formattedPrice}`;
+        }
+        
+        if (formattedPrice.includes('Million') || formattedPrice.includes('Billion') || formattedPrice === 'Negotiable') {
+            ad += '.';
+        }
+
+        carOutput.textContent = ad.replace(/\s\./g, '.').replace(/\.\./g, '.'); // Clean up spaces and double periods
+    }
+
+    // Reset function for Car Ads
+    function resetCarForm() {
+        // Reset input fields
+        carNameInput.value = '';
+        tradingCarNameInput.value = '';
+        carPriceInput.value = '';
+        
+        // Reset checkboxes
+        carIsTradingCheckbox.checked = false;
+        document.getElementById('fullConfig').checked = false;
+        document.getElementById('partialConfig').checked = false;
+        document.getElementById('visualUpgrades').checked = false;
+        document.getElementById('carInsurance').checked = false;
+        document.getElementById('tuningParts').checked = false;
+        document.getElementById('turboKit').checked = false;
+        document.getElementById('driftKit').checked = false;
+        
+        // Reset transaction type to default (Buying)
+        carTransactionBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector('.car-transaction-btn[data-type="Buying"]').classList.add('active');
+        carTransactionType = 'Buying';
+        carPriceLabel.textContent = 'Budget';
+        
+        // Hide trading car name group
+        tradingCarNameGroup.classList.add('hidden');
+        
+        // Enable buying button
+        const buyingBtn = document.querySelector('.car-transaction-btn[data-type="Buying"]');
+        buyingBtn.classList.remove('disabled');
+        
+        // Clear output
+        carOutput.textContent = 'Your car advertisement will appear here...';
+    }
+    
+    carGenerateBtn.addEventListener('click', generateCarAd);
+    carCopyBtn.addEventListener('click', () => copyToClipboard(carOutput.textContent, carCopyBtn, resetCarForm));
+
+
+    // --- HOUSE ADS LOGIC ---
+    const houseTransactionBtns = document.querySelectorAll('.house-transaction-btn');
+    const propertyTypeSelect = document.getElementById('propertyTypeSelect');
+    const propertyNumberInput = document.getElementById('propertyNumber');
+    const garageSpaceSelect = document.getElementById('garageSpaceSelect');
+    const warehouseSpaceSelect = document.getElementById('warehouseSpaceSelect');
+    const otherFeatureCheckboxes = document.querySelectorAll('#house-ads-page .other-features input[type="checkbox"]');
+    const rentPeriodGroup = document.getElementById('rentPeriodGroup');
+    const rentPeriodSelect = document.getElementById('rentPeriodSelect');
+    const propertyViewSelect = document.getElementById('propertyView');
+    const locationInput = document.getElementById('location');
+    const locationSuggestions = document.getElementById('locationSuggestions');
+    const housePriceInput = document.getElementById('housePrice');
+    const housePriceLabel = document.getElementById('housePriceLabel');
+    const houseOutput = document.getElementById('houseOutput');
+    const houseGenerateBtn = document.getElementById('houseGenerateBtn');
+    const houseCopyBtn = document.getElementById('houseCopyBtn');
+    let houseTransactionType = 'Selling';
+
+    const locations = ["in Vespucci Canals", "in Vinewood Hills", "in Rancho", "in Sandy Shores", "in Vanilla Unicorn Bar", "in Richman", "in Rockford Hills", "in Paleto Bay", "in Pillbox Hill", "in West Vinewood", "in Bahama Mamas", "in Banham Canyon", "in Cayo Perico Island", "in ghetto", "in Eclipse Tower", "in Del Perro", "in Downtown Vinewood", "in El Burro Heights", "in city", "in Mirror Park", "near beach", "near beach market", "near stadium", "near fire station", "near train station", "near post office", "near airport", "near mall", "near Stock Exchange", "near Residential complex", "near Auto Salon", "near Fight Club", "near Hospital", "near Sandy Hospital", "near Diamond Bar", "near LifeInvader"];
+    setupAutocomplete(locationInput, locationSuggestions, locations);
+
+    houseTransactionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            houseTransactionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            houseTransactionType = btn.dataset.type;
+
+            const isRenting = houseTransactionType.includes('rent');
+            rentPeriodGroup.classList.toggle('hidden', !isRenting);
+
+            if (houseTransactionType === 'Renting out') {
+                housePriceLabel.textContent = 'Rent';
+            } else if (houseTransactionType === 'Looking to rent' || houseTransactionType === 'Buying') {
+                housePriceLabel.textContent = 'Budget';
+            } else { // Selling
+                housePriceLabel.textContent = 'Price';
+            }
+        });
+    });
+
+    function generateHouseAd() {
+        let ad = `${houseTransactionType}`;
+
+        const propType = propertyTypeSelect.value;
+        const propNum = propertyNumberInput.value.trim();
+        
+        let propertyString = '';
+        switch(propType) {
+            case 'house':
+                propertyString = propNum ? ` house №${propNum}` : ' a house';
+                break;
+            case 'apartment':
+                propertyString = propNum ? ` apartment №${propNum}` : ' an apartment';
+                break;
+            case 'mansion':
+                propertyString = propNum ? ` mansion №${propNum}` : ' a mansion';
+                break;
+            case 'casino penthouse':
+                propertyString = propNum ? ` Casino penthouse №${propNum}` : ' a Casino penthouse';
+                break;
+        }
+        ad += propertyString;
+        
+        const physicalFeatures = [];
+        let hasFeatures = false;
+
+        // Collect all physical features first
+        const gardenCheckbox = document.getElementById('f_garden');
+        if (gardenCheckbox && gardenCheckbox.checked) {
+            physicalFeatures.push(gardenCheckbox.dataset.text);
+        }
+        const garageSpace = garageSpaceSelect.value;
+        if (garageSpace) physicalFeatures.push(garageSpace);
+
+        const warehouseSpace = warehouseSpaceSelect.value;
+        if (warehouseSpace) physicalFeatures.push(warehouseSpace);
+
+        otherFeatureCheckboxes.forEach(cb => {
+            if (cb.checked && cb.id !== 'f_garden') {
+                physicalFeatures.push(cb.dataset.text);
+            }
+        });
+
+        // Join the physical features together
+        if (physicalFeatures.length > 0) {
+            hasFeatures = true;
+            ad += " with ";
+            if (physicalFeatures.length === 1) {
+                ad += physicalFeatures[0];
+            } else {
+                const lastFeature = physicalFeatures.pop();
+                ad += `${physicalFeatures.join(', ')} and ${lastFeature}`;
+            }
+        }
+
+        const view = propertyViewSelect.value;
+        if (view) {
+            if (hasFeatures) {
+                ad += ` and ${view}`;
+            } else {
+                ad += ` with ${view}`;
+            }
+        }
+
+        const location = locationInput.value.trim();
+        if (location) ad += ` ${location}`;
+
+        ad += "."; 
+
+        const priceLabel = housePriceLabel.textContent;
+        let formattedPrice = formatPrice(housePriceInput.value);
+        const rentPeriod = rentPeriodSelect.value;
+        
+        if(houseTransactionType.includes('rent') && rentPeriod && formattedPrice !== 'Negotiable') {
+            formattedPrice += ` ${rentPeriod}`;
+        }
+
+        ad += ` ${priceLabel}: ${formattedPrice}`;
+        
+        if (formattedPrice.includes('Million') || formattedPrice.includes('Billion') || formattedPrice === 'Negotiable' || formattedPrice.includes('per')) {
+            ad += '.';
+        }
+        
+        houseOutput.textContent = ad.replace(/\s\./g, '.').replace(/\.\./g, '.').trim();
+    }
+
+
+    // Reset function for House Ads
+    function resetHouseForm() {
+        // Reset select fields to default values
+        propertyTypeSelect.value = 'house';
+        garageSpaceSelect.value = '';
+        warehouseSpaceSelect.value = '';
+        rentPeriodSelect.value = '';
+        propertyViewSelect.value = '';
+        
+        // Reset input fields
+        propertyNumberInput.value = '';
+        locationInput.value = '';
+        housePriceInput.value = '';
+        
+        // Reset all feature checkboxes
+        otherFeatureCheckboxes.forEach(cb => {
+            cb.checked = false;
+        });
+        
+        // Reset transaction type to default (Selling)
+        houseTransactionBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector('.house-transaction-btn[data-type="Selling"]').classList.add('active');
+        houseTransactionType = 'Selling';
+        housePriceLabel.textContent = 'Price';
+        
+        // Hide rent period group
+        rentPeriodGroup.classList.add('hidden');
+        
+        // Clear output
+        houseOutput.textContent = 'Your house advertisement will appear here...';
+    }
+    
+    houseGenerateBtn.addEventListener('click', generateHouseAd);
+    houseCopyBtn.addEventListener('click', () => copyToClipboard(houseOutput.textContent, houseCopyBtn, resetHouseForm));
+    
+    // --- ITEMS ADS (TRANSACTIONFORGE) LOGIC ---
+    const itemTransactionBtns = document.querySelectorAll('.item-transaction-btn');
+    const isTradingCheckbox = document.getElementById('isTrading');
+    const itemsContainer = document.getElementById('itemsContainer');
+    const pricingContainer = document.getElementById('pricingContainer');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const inBulkCheckbox = document.getElementById('inBulk');
+    const respectivelyCheckbox = document.getElementById('respectively');
+    const itemOutput = document.getElementById('itemOutput');
+    const itemCopyBtn = document.getElementById('itemCopyBtn');
+    const itemClearBtn = document.getElementById('itemClearBtn');
+    const pricingLabel = document.getElementById('pricingLabel');
+    const itemsLabel = document.getElementById('itemsLabel');
+
+    let itemTransactionType = 'Selling';
+    const itemSuggestionsList = ["alphabet", "alphabet (G)", "alphabet (R)", "alphabet (A)", "alphabet (N)", "alphabet (D)", "animal juice", "animal skin", "arena container", "juice", "attack juice", "10% attack juice", "20% attack juice", "25% attack juice", "automatic drill", "automatic oil well", "automatic rod", "automatic sawmill", "automatic watering can", "power armoured vest skin", "power armoured vest skin (V.1)", "power armoured vest skin (V.2)", "power armoured vest skin (V.3)", "power armoured vest skin (V.4)", "power armoured vest skin (V.5)", "power armoured vest skin (V.6)", "power armoured vest skin (V.7)", "power armoured vest skin (V.8)", "power armoured vest skin (V.9)", "power armoured vest skin (V.10)", "alcohlic beverage cheetah", "battery", "batteries", "Benefactor container", "big fireworks", "binoculars", "body armour skin", "high quality tuning parts", "brakes", "high quality brakes", "medium quality brakes", "low quality brakes", "baltic beer", "blazzzer alcohlic beverage", "burglarized house container", "backpack space", "max quality backpack space", "high quality backpack space", "medium quality backpack space", "low quality backpack space", "small Birthday gift", "big Birthday gift", "tokens", "cabbage", "cabbage seeds", "campfire", "caravan container", "carp", "Cayo Perico ticket", "chair", "chair 1", "chair 2", "chair 3", "chair 4", "chair 5", "chair 6", "Christmas lollipop", "Christmas tree of type 1", "Christmas tree of type 2", "Christmas tree of type 3", "Christmas tree of type 4", "Christmas tree of type 5", "cigarettes", "coblevo wine", "container for bikers 1", "container for bikers 2", "container for bikers 3", "container for bikers 4", "container for bikers 5", "container for branded shorts", "container for branded t-shirts", "container for drifters 1", "container for drifters 2", "container for drifters 3", "container for men 1", "container for men 2", "container for racers 1", "container for racers 2", "container for racers 3", "container for women 1", "container for women 2", "container with wheels 1", "container with wheels 2", "container with wheels 3", "copper", "daily container", "desert scarf mask container", "diamond", "dice", "rubies", "double paycheck juice", "drawing print", "prints", "an elixir", "elixir", "electric chargers", "emerald", "endurance juice", "engine", "high quality engine", "medium quality engine", "low quality engine", "exclusive truckers container", "explosive fireworks", "earplugs", "fast running juice", "fish", "high quality fishing rod", "medium quality fishing rod", "low quality fishing rod", "flag", "flowers", "fruit", "fuel canister", "fuel for resource extraction", "red fabric", "blue fabric", "yellow fabric", "green fabric", "purple fabric", "gardeners container", "gasoline barrels", "grand ticket", "GrandPro bodycam", "grill", "hookah", "high quality metal", "immunity juice", "ingrand container", "10% juice", "20% juice", "25% juice", "kerosene barrels", "leash", "license plate", "lottery ticket", "love container", "luminous stone", "mandarin seeds", "mandarins", "map of Los Santos", "milk", "mining resources", "multivitamin juice", "mushroom seeds", "mushrooms", "Monowheel", "neon armoured vest skin", "neon armoured vest skin (V.1)", "neon armoured vest skin (V.2)", "neon armoured vest skin (V.3)", "neon armoured vest skin (V.4)", "neon armoured vest skin (V.5)", "neon armoured vest skin (V.6)", "neon armoured vest skin (V.7)", "neon armoured vest skin (V.8)", "neon armoured vest skin (V.9)", "neon armoured vest skin (V.10)", "neon Muci armoured vest skin", "neon Muci armoured vest skin (V.1)", "neon Muci armoured vest skin (V.2)", "neon Muci armoured vest skin (V.3)", "neon Muci armoured vest skin (V.4)", "neon Muci armoured vest skin (V.5)", "neon Muci armoured vest skin (V.6)", "neon Muci armoured vest skin (V.7)", "neon Muci armoured vest skin (V.8)", "neon Muci armoured vest skin (V.9)", "neon Muci armoured vest skin (V.10)", "neon Lui Vi armoured vest skin", "neon Lui Vi armoured vest skin (V.1)", "neon Lui Vi armoured vest skin (V.2)", "neon Lui Vi armoured vest skin (V.3)", "neon Lui Vi armoured vest skin (V.4)", "neon Lui Vi armoured vest skin (V.5)", "neon Lui Vi armoured vest skin (V.6)", "neon Lui Vi armoured vest skin (V.7)", "neon Lui Vi armoured vest skin (V.8)", "neon Lui Vi armoured vest skin (V.9)", "neon Lui Vi armoured vest skin (V.10)", "neon armoured vest skin with chains", "neon armoured vest skin with chains (V.1)", "neon armoured vest skin with chains (V.2)", "neon armoured vest skin with chains (V.3)", "neon armoured vest skin with chains (V.4)", "neon armoured vest skin with chains (V.5)", "neon armoured vest skin with chains (V.6)", "neon armoured vest skin with chains (V.7)", "neon armoured vest skin with chains (V.8)", "neon armoured vest skin with chains (V.9)", "neon armoured vest skin with chains (V.10)", "neon Summer 2023 armoured vest skin", "neon Summer 2023 armoured vest skin (V.1)", "neon Summer 2023 armoured vest skin (V.2)", "neon Summer 2023 armoured vest skin (V.3)", "neon Summer 2023 armoured vest skin (V.4)", "neon Summer 2023 armoured vest skin (V.5)", "neon Summer 2023 armoured vest skin (V.6)", "neon Summer 2023 armoured vest skin (V.7)", "neon Summer 2023 armoured vest skin (V.8)", "neon Summer 2023 armoured vest skin (V.9)", "neon Summer 2023 armoured vest skin (V.10)", "new year gift", "Ocelot container", "seeds", "oil barrel", "organisation container", "old autumn gold container", "old winter gold container", "old summer gold container", "paint cans", "pearl", "perch", "pet", "pet border collie", "pet cat", "pet chicken", "pet Christmas elf", "pet dog", "pet duck", "pet food", "pet ghost", "pet golden retriever", "pet huggy wuggy", "pet husky", "pet kitty bunny", "pet lion cub", "pet monkey", "pet panda", "pet panther", "pet pig", "pet poodle", "pet pug", "pet puma", "pet pumpkin guardian", "pet rabbit", "pet rat", "pet rooster", "pet rottweiler", "pet Santa Claus", "pet voodoo doll", "pet westie", "pet X-mas husky", "pickaxe (low, medium & high quality)", "platinum prime ticket", "high quality pickaxe", "medium quality pickaxe", "low quality pickaxe", "pineapple seeds", "pineapples", "platinum prime ticket of type 7", "platinum prime ticket of type 10", "platinum prime ticket of type 15", "platinum prime ticket of type 20", "platinum prime ticket of type 21", "platinum prime ticket of type 30", "pool table", "port wine 666", "power booster", "power juice", "10% power juice", "20% power juice", "25% power juice", "starter prime ticket", "premium fuel canister", "starter prime ticket of type 7", "starter prime ticket of type 10", "starter prime ticket of type 15", "starter prime ticket of type 20", "starter prime ticket of type 30", "secret ticket fragment", "secret ticket", "Progen container", "protection juice", "10% protection juice", "20% protection juice", "25% protection juice", "pumpkin seeds", "pumpkins", "purifield water", "pet treat", "a pet fancy bear", "repair kit", "resource scanner", "riding juice", "ruby/rubies", "resources container", "rare lottery ticket", "salmon", "sand", "sand figures", "scarecrow flag", "scrap metal", "shovel", "sim-cards", "Single fireworks", "snow", "snow figure of type 1/2/3", "snowballs", "solar barrel", "solar panel", "sphere of influence container", "prime ticket of type 3", "prime ticket of type 5", "prime ticket of type 7", "prime ticket of type 10", "prime ticket of type 15", "prime ticket of type 20", "prime ticket of type 30", "strawberries", "study of the organisation container", "Summer 2023 armoured vest skin", "Summer 2023 armoured vest skin (V.1)", "Summer 2023 armoured vest skin (V.2)", "Summer 2023 armoured vest skin (V.3)", "Summer 2023 armoured vest skin (V.4)", "Summer 2023 armoured vest skin (V.5)", "Summer 2023 armoured vest skin (V.6)", "Summer 2023 armoured vest skin (V.7)", "Summer 2023 armoured vest skin (V.8)", "Summer 2023 armoured vest skin (V.9)", "Summer 2023 armoured vest skin (V.10)", "suspension", "high quality suspension", "medium quality suspension", "low quality suspension", "school container", "snow figure of type 1", "snow figure of type 2", "snow figure of type 3", "tactical grand armoured vest skin", "tent", "threads", "timber", "tincture of the forest mushrooms", "tokens", "transmission", "high quality transmission", "medium quality transmission", "low quality transmission", "Trezor container", "trout", "high quality tyres", "medium quality tyres", "low quality tyres", "tuning parts", "treasure map", "unique love container", "unique rims", "unique rims of type 1", "unique rims of type 2", "unique rims of type 3", "unique rims of type 4", "unique rims of type 5", "unique rims of type 6", "unique rims of type 7", "unique rims of type 8", "unique rims of type 9", "unique rims of type 10", "unique rims of type 11", "unique rims of type 12", "unique rims of type 13", "unique rims of type 14", "unique rims of type 15", "unique rims of type 16", "unique rims of type 17", "unique rims of type 18", "unique rims of type 19", "unique rims of type 20", "unique rims of type 21", "unique rims of type 22", "unique rims of type 23", "unique rims of type 24", "unique rims of type 25", "unique rims of type 26", "unique rims of type 27", "unique rims of type 28", "unique rims of type 29", "unique rims of type 30", "unique rims of type 31", "unique rims of type 32", "unique rims of type 33", "unique rims of type 34", "unique rims of type 35", "unique rims of type 36", "unique rims of type 37", "unique rims of type 38", "unique rims of type 39", "unique rims of type 40", "valuable container", "video card", "volcano fireworks", "vodka-shotka", "Valentine gift", "wire", "flame and water lottery ticket", "a car,", "a motorbike,", "a plane,", "a helicopter,", "a boat", "resource miners ticket", "pet cute hippo", "pet cute hippo", "pet Mini robot", "fossil map", "pet Mini robot", "red Monowheel", "blue Monowheel", "green Monowheel", "black Monowheel", "white Monowheel", "yellow Monowheel", "purple Monowheel", "orange Monowheel", "pink Monowheel", "gray Monowheel", "brown Monowheel", " statue", "dirty statue", "purified statue"];
+    
+    function createItemRow(isFirst = false) {
+        const rowId = `item-${Date.now()}-${Math.random()}`;
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.id = rowId;
+        
+        row.innerHTML = `
+            <div class="autocomplete-container">
+                <input type="text" class="item-name" placeholder="Item Name">
+                <div class="autocomplete-suggestions hidden"></div>
+            </div>
+            <input type="text" class="qty-input" placeholder="Qty">
+            <div class="checkbox-item flex-group">
+                <input type="checkbox" id="plural-${rowId}" class="plural-cb">
+                <label for="plural-${rowId}">Plural (s)</label>
+            </div>
+            ${!isFirst ? `<button type="button" class="remove-item-btn">&times;</button>` : ''}
+        `;
+        
+        const nameInput = row.querySelector('.item-name');
+        const suggestionsDiv = row.querySelector('.autocomplete-suggestions');
+        // CORRECTED: Ensure the item-specific suggestion list is used here.
+        setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
+
+        if (!isFirst) {
+            row.querySelector('.remove-item-btn').addEventListener('click', () => {
+                row.remove();
+                updateFormState();
+            });
+        }
+        
+        itemsContainer.appendChild(row);
+        return row;
+    }
+
+    function createPriceRow() {
+        const rowId = `price-${Date.now()}-${Math.random()}`;
+        const row = document.createElement('div');
+        row.className = 'flex-group';
+        row.style.marginTop = '10px';
+        row.innerHTML = `
+            <input type="text" class="price-input" placeholder="Price">
+            <div class="checkbox-item flex-group">
+                <input type="checkbox" id="each-${rowId}" class="each-cb">
+                <label for="each-${rowId}">each</label>
+            </div>
+        `;
+        pricingContainer.appendChild(row);
+    }
+
+    function updateFormState() {
+        const isTrading = isTradingCheckbox.checked;
+        const itemCount = itemsContainer.children.length;
+        
+        // Manage item rows
+        if (isTrading) {
+            while (itemsContainer.children.length > 2) {
+                itemsContainer.lastChild.remove();
+            }
+            while (itemsContainer.children.length < 2) {
+                createItemRow(itemsContainer.children.length === 0);
+            }
+            addItemBtn.classList.add('hidden');
+            itemsLabel.textContent = "Your Item & Wanted Item";
+        } else {
+            addItemBtn.classList.remove('hidden');
+            addItemBtn.disabled = itemCount >= 3;
+            itemsLabel.textContent = "Items";
+        }
+        
+        // Manage pricing section
+        pricingContainer.innerHTML = '';
+        if (isTrading) {
+            pricingContainer.innerHTML = '<p style="color: var(--secondary-text);">Price: Negotiable</p>';
+            pricingLabel.textContent = "Pricing";
+            document.getElementById('inBulk').parentElement.parentElement.classList.add('hidden');
+        } else {
+             document.getElementById('inBulk').parentElement.parentElement.classList.remove('hidden');
+            pricingLabel.textContent = itemTransactionType === 'Buying' ? 'Budget' : 'Pricing';
+            for (let i = 0; i < itemsContainer.children.length; i++) {
+                createPriceRow();
+            }
+        }
+        generateItemAd();
+    }
+
+    function generateItemAd() {
+        const isTrading = isTradingCheckbox.checked;
+        let ad = '';
+
+        if (isTrading) {
+            const yourItemName = itemsContainer.children[0]?.querySelector('.item-name').value.trim() || 'Your Item';
+            const wantedItemName = itemsContainer.children[1]?.querySelector('.item-name').value.trim() || 'Wanted Item';
+            ad = `Trading ${yourItemName} for ${wantedItemName}. Price: Negotiable`;
+        } else {
+            let transaction = itemTransactionType;
+            const items = Array.from(itemsContainer.children).map(row => {
+                let name = row.querySelector('.item-name').value.trim();
+                const qty = row.querySelector('.qty-input').value.trim();
+                const isPlural = row.querySelector('.plural-cb').checked;
+                if (!name) return null;
+
+                if (isPlural) name += 's';
+                
+                if (qty === '1') {
+                    const article = 'aeiou'.includes(name[0].toLowerCase()) ? 'an' : 'a';
+                    return `${article} ${name}`;
+                }
+                return qty ? `${formatQuantity(qty)} ${name}` : name;
+            }).filter(Boolean);
+
+            if (items.length === 0) {
+                itemOutput.textContent = "";
+                return;
+            }
+
+            const prices = Array.from(pricingContainer.children).map(row => {
+                const price = row.querySelector('.price-input')?.value.trim();
+                const isEach = row.querySelector('.each-cb')?.checked;
+                let formatted = formatPrice(price);
+                if (isEach) formatted += ' each';
+                return formatted;
+            });
+            
+            const joinWithAnd = (arr) => {
+                if (arr.length < 2) return arr.join('');
+                if (arr.length === 2) return arr.join(' and ');
+                return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+            };
+            
+            const priceLabel = itemTransactionType === 'Buying' ? 'Budget' : 'Price';
+
+            if (items.length > 1 && respectivelyCheckbox.checked) {
+                ad = `${transaction} ${joinWithAnd(items)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
+            } else {
+                ad = `${transaction} ${joinWithAnd(items)}`;
+                if (inBulkCheckbox.checked) ad += ' in bulk';
+                ad += `. ${priceLabel}: `;
+                
+                const combinedPriceText = joinWithAnd(prices.filter(p => p !== 'Negotiable' || prices.length === 1));
+                const finalPrice = combinedPriceText || 'Negotiable';
+                ad += finalPrice;
+
+                if (finalPrice.includes('Million') || finalPrice.includes('Billion') || finalPrice.includes('Negotiable') || finalPrice.includes('each')) {
+                    ad += '.';
+                }
+            }
+        }
+        itemOutput.textContent = ad.trim().replace(/\.\./g, '.');
+    }
+
+    // Event Listeners for Items Ad
+    itemTransactionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            itemTransactionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            itemTransactionType = btn.dataset.type;
+            updateFormState();
+        });
+    });
+    isTradingCheckbox.addEventListener('change', updateFormState);
+    addItemBtn.addEventListener('click', () => {
+        if (itemsContainer.children.length < 3) {
+            createItemRow();
+            updateFormState();
+        }
+    });
+    itemCopyBtn.addEventListener('click', () => copyToClipboard(itemOutput.textContent, itemCopyBtn));
+    itemClearBtn.addEventListener('click', () => {
+        itemsContainer.innerHTML = '';
+        createItemRow(true);
+        updateFormState();
+    });
+    
+    document.getElementById('items-ads-page').addEventListener('input', generateItemAd);
+    createItemRow(true);
+    updateFormState();
+
+    // --- CLOTHING ADS LOGIC ---
+    const clothingTransactionBtns = document.querySelectorAll('.clothing-transaction-btn');
+    const clothingIsTradingCheckbox = document.getElementById('clothingIsTrading');
+    const clothingItemsContainer = document.getElementById('clothingItemsContainer');
+    const addClothingItemBtn = document.getElementById('add-clothing-item-btn');
+    const clothingRespectivelyCheckbox = document.getElementById('clothingRespectively');
+    const clothingOutput = document.getElementById('clothingOutput');
+    const clothingGenerateBtn = document.getElementById('clothingGenerateBtn');
+    const clothingCopyBtn = document.getElementById('clothingCopyBtn');
+
+    let clothingTransactionType = 'Buying';
+    const clothingSuggestions = ["Abibas suit", "Air Bior pullover sweater", "Alaska winter jacket", "Alvin Lein T-shirt", "Anti Social Club hoodie", "Arm Pangel jacket", "black jacket with yellow trim", "blob longsleeve top", "bomber jacket with glowing elements", "branded CDG T-shirt", "branded insulated hoodie", "Bendi T-shirt", "branded longsleeve", "branded Molo T-shirt", "branded monochrome T-shirt", "branded T-shirt", "bright hoodie", "bright StarWars hoodie", "ston islan classic sport pants", "CAP T-shirt", "Casual neon torso", "classic denim jacket", "collection 2022 T-shirt", "cropp collection T-shirt", "denim jacket", "exclusive T-shirt", "fur coat without a hood", "Grand RP collection hoodie", "Grand RP collection T-shirt", "Hilipp Lein T-shirt", "hoodie with balaclava Cap", "jacket", "Jacket with a hood", "jacket with blue luminous trim", "jacket with green luminous trim", "jacket with pink luminous trim", "jacket with red luminous trim", "jacket with T-shirt", "jacket with turquoise luminous trim", "jacket with white luminous trim", "Juice Wrld Vlone T-shirt", "Khampion T-shirt", "Khanel top", "Kupreme T-shirt", "Lacoste T-shirt", "Lui Vi jacket", "Lui Vi sweatshirt", "Lui Vi T-shirt", "Lui Vi top", "luminous LM Playboy jacket", "luminous LM Playboy T-shirt", "luminous LM Playboy top", "luminous T-shirt", "maliky hoodie", "maliky T-shirt", "Mickey Mouse T-shirt", "Mikachu hoodie", "mix collection T-shirt", "Muci hoodie", "Muci hoodie with a snake", "Muci Not Fake hoodie", "Muci sweatshirt", "N.E.S.A. T-shirt", "neon torso", "New Years Eve costume", "Niki new collection hoodie", "Niki tech top", "Niki track suit top", "one-colour CAP T-shirt", "Plain jacket with sweater", "Polo Kinder T-shirt", "Rick and Morty trendy jacket", "scary turtleneck T-shirt", "shirt new", "Simpsons T-shirt", "skinny jacket", "summer collection T-shirt", "sweatshirt", "swimming trunks", "T-shirt", "The West Pace jacket", "top", "trendy jacket", "Tron torso", "Tsum collection T-shirt", "Up-Green sweatshirt", "Valenciaga T-shirt", "VIN T-shirt", "vintage Abibas Olympic jersey", "wide print soccer T-shirt", "branded colourful T-shirt", "open olympics top", "wide printed football T-shirt", "ston islan classic sports jacket", "tapered classic turtleneck", "wedding dress", "gothic hoodie with neon eyes", "bandana top", "Barberry corset dress", "body wraps kill top", "bomber jacket with luminous elements", "calligraphy dress", "collection 5 top", "corset top", "day dress", "dress", "dress with cutout", "faution top", "Kupreme dress", "long branded T-shirt", "Love costume", "low dress", "luminous LM Playboy sweatshirt", "Mikachu T-shirt", "pullover with long sleeve", "short pullover", "sports top", "stylish suit", "summer bra", "summer top", "top 2 outerwear", "top with chains", "topic pok", "Watch Me sweater", "Spring Set", "winter collection dress", "motorcycle platform boots", "Amire zip-up jumper", "luminous dress", "asymmetrical austere dress", "Essential suit top", "leather gothic pants", "Abibas pants", "Abibas sport pants", "Abibas sweatpants", "Alvin Lein pants", "belted pants", "Bersace trousers", "Bior pants", "branded pants with bunny detail", "bright StarWars trousers", "bright trousers", "colored pants", "denim shorts", "Grand RP collection pants", "half-glowing pants", "insulated personal pants", "Khampion pants", "Khanel pants", "Lui Vi pants", "Lui Vi shorts", "luminous Bendi pants", "luminous branded pants with bunny detail", "luminous Grand RP trousers", "luminous LM Playboy trousers", "luminous OFF pants", "luminous trousers", "LW new sample branded neon pants set", "Mickey Mouse pants", "Muci pants", "Muci trousers", "Murberry pants", "N.E.S.A. pants", "neon Lui Vi pants", "neon pants", "New Balance trousers", "new fashionable joggers", "Niki new collection pants", "Niki tech fleece pants", "Niki track suit pants", "old summer shorts", "pants", "pants split", "shorts", "skater jeans", "spider pants", "Stonislan pants", "summer voyage shorts", "swordmen pants", "Tron pants", "trousers", "Valenciaga pants", "zipper pants", "Abibas leggings", "Gussi shorts", "jeans", "Muci shorts", "Nik shorts with leggings", "Panel pants", "pants with belt", "ragged jeans", "S cargo pants", "skirt", "skirt with tights", "belted pants", "ripped pants with neon strips", "Abibas Keezy Foam shoes", "Abibas Marquee Boost Lows shoes", "Abibas Pezy Boost 700 V3 Alvah shoes", "Abibas Pro Bounce 2019 Lows shoes", "Acic Gel Kayano sneakers", "Alastor McQueen oversized shoes", "Bans sneakers", "checkered Pans sneakers", "Curry Flow 8 sneakers", "Ground Mordan 4 Retro Laser 30th shoes", "Keezy Boost shoes", "luminous shoes", "modern heeled boots", "Mordan 1 shoes", "Mordan 6 shoes", "Muci branded flip-flops", "multi-colored Pans sneakers", "neon shoes", "Nik Huarache shoes", "Niki Ground Porce One new collection shoes", "Niki Shox shoes", "Niki Uptempo shoes", "Niki Zoom Freak 1 Multi-Color shoes", "Pans sneakers", "Pezy Boost shoes", "red sneakers", "RGB neon shoes", "Rick Ownis X Dr. Martian boots", "Rocs", "Rocs with neon paint", "shoes", "sneakers", "trainers", "Tron shoes", "Up-Green Keezy Boost shoes", "Up-Green Pezy Boost shoes", "Valenciaga Track shoes", "tall boots", "sporty boots", "accessory", "AK-47 chain", "black voron shoulder accessory", "boxing gloves", "bracelet", "chain", "chain around the body accessory", "chain lost treasure neon accessory", "chain with star pendant", "clown chain", "deer antler accessory", "deer antlers with a red nose accessory", "eagle necklace", "el primo corazon krawl on the shoulder accessory", "fluorescent cat ears", "flying bear on the shoulder accessory", "gloves", "glowing nails", "Grand chain", "hamster on the shoulder accessory", "hearts Pride glasses", "leon krawl on the shoulder accessory", "lovely bird egg on the shoulder accessory", "neck scarf accessory", "necklace", "neon rabbit ears", "owl on the shoulder accessory", "pixel glasses", "satanic wings", "scarf", "shiny deer antler headband accessory", "six-tailed fox on the shoulder accessory", "snowflake glasses", "strong chicken on the shoulder accessory", "tie", "toothless dragon on the shoulder accessory", "wristband accessory", "beads accessory", "fluorescent cat ears", "navel piercing accessory", "onelove chain", "alien with neon eyes mask", "anime mask", "assassins mask", "bandana mask", "baseball mask", "Bigness mask", "boxing helmet", "carnival mask", "casual neon helmet", "cat mask", "Christmas tree mask", "clown mask", "cowgirl hat", "Craft Munk mask", "Cupids crown", "demon mask", "desert scarf mask", "devil mask", "earphones with a heart", "emoji mask", "evil mask", "exotic mask", "fashionista scarf mask", "fox mask", "glasses with glowing snow", "glowing face scarf mask", "gorilla mask", "handkerchief mask", "Jason blue mask", "Kazer headphones", "kitsune mask", "luminous head bag mask", "luminous LM Playboy mask", "mask", "Mask Broken", "mask made of clips on a chain", "monkey boss mask", "monkey mask", "Nik mask", "owl mask", "panama hat", "penguin mask", "pig mask", "purge mask", "raccoon mask", "raptor mask", "raven mask", "red stocking mask", "reindeer mask", "robot human mask", "robot mask", "rooster mask", "samurai mask", "Santa Claus mask", "Sashmello mask", "shamanic mask", "skeleton king mask", "snowboarders mask", "snowflake glasses", "snowman mask", "sports mask", "stealthy mask", "tied scarf mask", "tight mask", "toothy mask", "trending shark head hat", "Tron helmet", "TV-head mask", "white Lui Vi desert scarf mask with multi-colored top", "saruko neon mask", "neon horns with spikes", "turkey mask", "branded headband", "earrings", "rabbit ears", "gold Kolex watch with black dial", "gold Kolex watch with rainbow bezels", "Kasio G-Shock watch", "Kolex 2 watch", "Kolex watch", "silver Kolex watch with rainbow bezels", "Volex 2 watch", "Volex watch", "Alvin Lein backpack skin", "backpack skin", "backpack with a cat skin", "backpack with case skin", "bear backpack skin", "biohazard backpack skin", "Bior backpack skin", "bitkin handbag skin", "chain with spikes backpack skin", "classic Lui Vi backpack skin", "cloud backpack skin", "cow backpack skin", "cross backpack skin", "cute bear backpack skin", "demon backpack skin", "Domo backpack skin", "double pockets backpack skin", "duck backpack skin", "duffel bag skin", "fancy bear backpack skin", "G backpack skin", "handbag backpack skin", "heart backpack skin", "heart with wings backpack skin", "hippy bear backpack skin", "human backpack skin", "jolly bear backpack skin", "Kupreme backpack skin", "leather school backpack skin", "Lui Vi backpack skin", "Lui Vi shoulder backpack skin", "LUV backpack with wings skin", "Mickeys Christmas backpack skin", "mini-bear backpack skin", "Muci backpack skin", "Niki backpack skin", "piggy keychain backpack skin", "plaid bunny backpack skin", "sad hare backpack skin", "scary chicken backpack skin", "shark backpack skin", "skeleton cat backpack skin skin", "skeleton cheetah plush backpack skin", "skull backpack skin", "SSC kit bag skin", "star bunny backpack skin", "strawberry backpack skin", "valentines cat backpack skin", "Venom backpack skin", "Alvin Lein set", "Bersace set", "bright StarWars set", "Grada set", "Grand RP collection set", "Khampion set", "Khanel set", "Kupreme set", "Lui Vi set", "luminous Bendi set", "luminous LM Playboy set", "luminous OFF set", "LW new sample branded neon pants set", "Niki new collection set", "Tron set", "Valenciaga set", "luminous LW bomber set", "Lui Vi desert scarf mask"];
+    const colors = ["Red", "Blue", "Green", "Black", "White", "Yellow", "Purple", "Orange", "Pink", "Gray", "Brown", "Checkered"];
+
+    function createClothingItemSection(isFirst = false) {
+        const count = clothingItemsContainer.children.length + 1;
+        const sectionId = `clothing-item-${Date.now()}`;
+        const section = document.createElement('div');
+        section.className = 'clothing-item-section';
+        section.id = sectionId;
+
+        let colorOptions = `<option value="">Default</option>` + colors.map(c => `<option value="${c.toLowerCase()}">${c}</option>`).join('');
+        let typeOptions = `<option value="">Default</option>` + Array.from({length: 30}, (_, i) => `<option value="${i+1}">Type ${i+1}</option>`).join('');
+
+        section.innerHTML = `
+            <h3>Clothing Item ${count}</h3>
+            ${!isFirst ? `<button type="button" class="remove-clothing-btn">&times;</button>` : ''}
+            <div class="grid-2-col">
+                <div class="input-group">
+                    <label for="c-name-${sectionId}">Clothing Name</label>
+                     <div class="flex-group">
+                        <div class="autocomplete-container" style="flex:1;">
+                            <input type="text" id="c-name-${sectionId}" class="clothing-name" placeholder="e.g., Lui Vi T-shirt">
+                            <div class="autocomplete-suggestions hidden"></div>
+                        </div>
+                        <input type="text" class="clothing-qty" placeholder="Qty" style="width: 80px;">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="c-color-${sectionId}">Color</label>
+                    <select id="c-color-${sectionId}" class="clothing-color">${colorOptions}</select>
+                </div>
+                <div class="input-group">
+                    <label for="c-type-${sectionId}">Type</label>
+                    <select id="c-type-${sectionId}" class="clothing-type">${typeOptions}</select>
+                </div>
+                <div class="input-group">
+                    <label for="c-price-${sectionId}">Price</label>
+                    <div class="flex-group">
+                        <input type="text" id="c-price-${sectionId}" class="clothing-price" placeholder="e.g., 500k, 1.5m">
+                        <div class="checkbox-item flex-group">
+                            <input type="checkbox" id="c-each-${sectionId}" class="clothing-each-cb">
+                            <label for="c-each-${sectionId}">each</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Gender</label>
+                <div class="button-group">
+                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-none-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="" checked><label for="g-none-${sectionId}">None</label></div>
+                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-men-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for men"><label for="g-men-${sectionId}">Men</label></div>
+                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-women-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for women"><label for="g-women-${sectionId}">Women</label></div>
+                </div>
+            </div>
+        `;
+        
+        const nameInput = section.querySelector('.clothing-name');
+        const suggestionsDiv = section.querySelector('.autocomplete-suggestions');
+        setupAutocomplete(nameInput, suggestionsDiv, clothingSuggestions);
+
+        if (!isFirst) {
+            section.querySelector('.remove-clothing-btn').addEventListener('click', () => {
+                section.remove();
+                updateClothingItemHeaders();
+                updateAddClothingBtnState();
+            });
+        }
+
+        clothingItemsContainer.appendChild(section);
+        updateAddClothingBtnState();
+    }
+    
+    function updateClothingItemHeaders() {
+        const sections = clothingItemsContainer.querySelectorAll('.clothing-item-section');
+        sections.forEach((sec, index) => {
+            sec.querySelector('h3').textContent = `Clothing Item ${index + 1}`;
+        });
+    }
+    
+    function updateAddClothingBtnState() {
+         addClothingItemBtn.disabled = clothingItemsContainer.children.length >= 3;
+    }
+
+    function generateClothingAd() {
+        let transaction = clothingTransactionType;
+        if (clothingIsTradingCheckbox.checked && transaction === 'Selling') {
+            transaction = 'Selling or trading';
+        }
+
+        const items = Array.from(clothingItemsContainer.children).map(sec => {
+            const color = sec.querySelector('.clothing-color').value;
+            const name = sec.querySelector('.clothing-name').value.trim();
+            const qty = sec.querySelector('.clothing-qty').value.trim();
+            const type = sec.querySelector('.clothing-type').value;
+            const gender = sec.querySelector(`input[name^="gender-"]:checked`).value;
+            const price = sec.querySelector('.clothing-price').value.trim();
+            const isEach = sec.querySelector('.clothing-each-cb').checked;
+
+            if (!name) return null;
+            
+            let itemText = qty ? `${formatQuantity(qty)} ` : '';
+            itemText += color ? `${color} ${name}` : name;
+            if (type) itemText += ` of type ${type}`;
+            if (gender) itemText += ` ${gender}`;
+
+            let formattedPrice = formatPrice(price);
+            if (isEach && formattedPrice !== 'Negotiable') formattedPrice += ' each';
+
+            return {
+                text: itemText.replace(/\s+/g, ' ').trim(),
+                price: formattedPrice
+            };
+        }).filter(Boolean);
+
+        if (items.length === 0) {
+            clothingOutput.textContent = 'Please fill out at least one item.';
+            return;
+        }
+
+        const itemTexts = items.map(i => i.text);
+        const priceTexts = items.map(i => i.price);
+        
+        const joinWithAnd = (arr) => {
+            if (arr.length < 2) return arr.join('');
+            if (arr.length === 2) return arr.join(' and ');
+            return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+        };
+
+        let ad = `${transaction} ${joinWithAnd(itemTexts)}.`;
+        const priceLabel = clothingTransactionType === 'Buying' ? 'Budget' : 'Price';
+        
+        if (items.length > 1 && clothingRespectivelyCheckbox.checked) {
+             ad = `${transaction} ${joinWithAnd(itemTexts)}. ${priceLabel}: ${joinWithAnd(priceTexts)} respectively.`;
+        } else {
+            // Filter duplicate 'Negotiable' entries - if all prices are 'Negotiable', just use one
+            const uniquePrices = priceTexts.filter((price, index, arr) => {
+                if (price === 'Negotiable') {
+                    return arr.every(p => p === 'Negotiable') ? index === 0 : true;
+                }
+                return true;
+            });
+            
+            const finalPriceText = joinWithAnd(uniquePrices);
+            ad += ` ${priceLabel}: ${finalPriceText}`;
+            
+            if (finalPriceText.includes('Million') || finalPriceText.includes('Billion') || finalPriceText.includes('Negotiable') || finalPriceText.includes('each')) {
+                ad += '.';
+            }
+        }
+        
+        clothingOutput.textContent = ad.trim().replace(/\.\./g, '.');
+    }
+    
+    function resetClothingForm() {
+        clothingItemsContainer.innerHTML = '';
+        createClothingItemSection(true);
+        clothingOutput.textContent = 'Your clothing advertisement will appear here...';
+        document.querySelector('.clothing-transaction-btn[data-type="Buying"]').click();
+        clothingIsTradingCheckbox.checked = false;
+    }
+
+    clothingTransactionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            clothingTransactionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            clothingTransactionType = btn.dataset.type;
+        });
+    });
+    
+    addClothingItemBtn.addEventListener('click', () => {
+        if (clothingItemsContainer.children.length < 3) {
+            createClothingItemSection();
+        }
+    });
+    
+    clothingGenerateBtn.addEventListener('click', generateClothingAd);
+    clothingCopyBtn.addEventListener('click', () => copyToClipboard(clothingOutput.textContent, clothingCopyBtn, resetClothingForm));
+
+    createClothingItemSection(true);
+    
+    // --- BUSINESS ADS LOGIC ---
+    const businessTransactionBtns = document.querySelectorAll('.business-transaction-btn');
+    const isPrivateCheckbox = document.getElementById('isPrivate');
+    const isFamilyCheckbox = document.getElementById('isFamily');
+    const businessNameInput = document.getElementById('businessName');
+    const businessNameSuggestions = document.getElementById('businessNameSuggestions');
+    const businessNumberInput = document.getElementById('businessNumber');
+    const businessLocationInput = document.getElementById('businessLocation');
+    const businessLocationSuggestions = document.getElementById('businessLocationSuggestions');
+    const businessPriceInput = document.getElementById('businessPrice');
+    const businessPriceLabel = document.getElementById('businessPriceLabel');
+    const businessOutput = document.getElementById('businessOutput');
+    const businessGenerateBtn = document.getElementById('businessGenerateBtn');
+    const businessCopyBtn = document.getElementById('businessCopyBtn');
+    const businessClearBtn = document.getElementById('businessClearBtn');
+
+    let businessTransactionType = 'Buying';
+    const businessNames = ["Ammunition Store", "ATM", "Bar", "Burger Shop", "Chip Tuning", "Car Wash", "Car Sharing", "Clothing Shop", "Cowshed", "Electric Charging Station", "Farm", "Fight Club", "Freight Train", "Gas Station", "Grand Elite Clothing Shop", "Hair Salon", "Jewellery Store", "Juice Shop", "Oil Well", "Parking", "Pet Shop", "Plantation", "Service Station", "State Object", "Tattoo Studio", "Taxi Company", "Warehouse", "24/7 Store", "10-Bed Plantation", "15-Bed Plantation", "20-Bed Plantation", "10-Bed Cabbage Plantation", "10-Bed Pineapple Plantation", "10-Bed Pumpkin Plantation", "10-Bed Mandarin Plantation", "15-Bed Cabbage Plantation", "15-Bed Pineapple Plantation", "15-Bed Pumpkin Plantation", "15-Bed Mandarin Plantation", "20-Bed Cabbage Plantation", "20-Bed Pineapple Plantation", "20-Bed Pumpkin Plantation", "20-Bed Mandarin Plantation", "Cabbage Plantation", "Pineapple Plantation", "Pumpkin Plantation", "Mandarin Plantation", "Cowshed"];
+    const businessLocations = ["in Vespucci Canals", "in Vinewood Hills", "in Rancho", "in Sandy Shores", "in Vanilla Unicorn Bar", "in Richman", "in Rockford Hills", "in Paleto Bay", "in Pillbox Hill", "in West Vinewood", "in Bahama Mamas", "in Banham Canyon", "in Cayo Perico Island", "in ghetto", "in Eclipse Tower", "in Del Perro", "in Downtown Vinewood", "in El Burro Heights", "in city", "in Mirror Park", "near beach", "near beach market", "near stadium", "near fire station", "near train station", "near post office", "near airport", "near mall", "near Stock Exchange", "near Residential complex", "near Auto Salon", "near Fight Club", "near Hospital", "near Sandy Hospital", "near Diamond Bar", "near LifeInvader"];
+
+    setupAutocomplete(businessNameInput, businessNameSuggestions, businessNames);
+    setupAutocomplete(businessLocationInput, businessLocationSuggestions, businessLocations);
+
+    function handleQualifierCheck(checkbox) {
+        if (checkbox === isPrivateCheckbox && isPrivateCheckbox.checked) {
+            isFamilyCheckbox.checked = false;
+        }
+        if (checkbox === isFamilyCheckbox && isFamilyCheckbox.checked) {
+            isPrivateCheckbox.checked = false;
+        }
+    }
+    isPrivateCheckbox.addEventListener('change', () => handleQualifierCheck(isPrivateCheckbox));
+    isFamilyCheckbox.addEventListener('change', () => handleQualifierCheck(isFamilyCheckbox));
+
+    businessTransactionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            businessTransactionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            businessTransactionType = btn.dataset.type;
+            businessPriceLabel.textContent = businessTransactionType === 'Buying' ? 'Budget' : 'Price';
+        });
+    });
+    
+    function generateBusinessAd() {
+        let ad = `${businessTransactionType} `;
+        
+        const isPrivate = isPrivateCheckbox.checked;
+        const isFamily = isFamilyCheckbox.checked;
+        const name = businessNameInput.value.trim();
+        const number = businessNumberInput.value.trim();
+        const location = businessLocationInput.value.trim();
+        
+        if (isFamily) {
+            ad += 'a family business';
+        } else if (isPrivate) {
+            ad += 'a private business';
+            if (location) {
+                ad += ` ${location}`;
+            }
+        } else {
+            if (name) {
+                ad += name;
+                if (number) {
+                    ad += ` №${number}`;
+                } else {
+                    ad += ' business';
+                }
+            } else {
+                ad += 'a business';
+            }
+            if (location) {
+                ad += ` ${location}`;
+            }
+        }
+
+        const priceLabel = businessTransactionType === 'Buying' ? 'Budget' : 'Price';
+        const formattedPrice = formatPrice(businessPriceInput.value);
+        ad += `. ${priceLabel}: ${formattedPrice}`;
+
+        if (formattedPrice.includes('Million') || formattedPrice.includes('Billion') || formattedPrice === 'Negotiable') {
+            ad += '.';
+        }
+
+        businessOutput.textContent = ad;
+        businessCopyBtn.disabled = false;
+    }
+
+    function resetBusinessForm() {
+        const inputs = document.querySelectorAll('#business-ads-page input[type="text"]');
+        inputs.forEach(input => input.value = '');
+        
+        isPrivateCheckbox.checked = false;
+        isFamilyCheckbox.checked = false;
+        
+        const buyingButton = document.querySelector('.business-transaction-btn[data-type="Buying"]');
+        if(buyingButton) buyingButton.click();
+        
+        businessOutput.textContent = '';
+        businessCopyBtn.disabled = true;
+    }
+
+    businessGenerateBtn.addEventListener('click', generateBusinessAd);
+    businessClearBtn.addEventListener('click', resetBusinessForm);
+    businessCopyBtn.addEventListener('click', () => copyToClipboard(businessOutput.textContent, businessCopyBtn, resetBusinessForm));
+
+    // --- WORK ADS LOGIC ---
+    const workCategoryInput = document.getElementById('workCategory');
+    const workCategorySuggestions = document.getElementById('workCategorySuggestions');
+    const workSalaryInput = document.getElementById('workSalary');
+    const perDayCheckbox = document.getElementById('perDay');
+    const perHourCheckbox = document.getElementById('perHour');
+    const workOutput = document.getElementById('workOutput');
+    const workGenerateBtn = document.getElementById('workGenerateBtn');
+    const workCopyBtn = document.getElementById('workCopyBtn');
+
+    const workSuggestions = [
+        "Looking for a job as a driver",
+        "Hiring workers at construction site №1, on Vespucci Boulevard",
+        "Hiring workers at construction site №2, on Calais Avenue",
+        "Hiring workers at construction site №3, in Pillbox Hill",
+        "Hiring workers at construction site №4, in Mirror Park",
+        "Looking for a job",
+        "Hiring workers at construction site",
+        "Looking for work as a trucker with 3 years of experience",
+        "Looking for work as a driver with 2 years of experience",
+        "Hiring a driver with 3 years of experience",
+        "Hiring a gardener",
+        "Hiring a bodyguard",
+        "Hiring a firefighter",
+        "Pilot looking for a job",
+        "Lawyer looking for work",
+        "Hiring professional dancers",
+        "Hiring workers for solar panel plantation",
+        "Hiring workers for collector job",
+        "Looking for a job to plant a solar panel",
+        "Looking for a job at the construction site",
+        "Looking for work as a lawyer",
+        "Hiring a DJ",
+        "Hiring a personal assistant"
+    ];
+    setupAutocomplete(workCategoryInput, workCategorySuggestions, workSuggestions);
+
+    function handlePaymentTypeCheck(checkbox) {
+        if (checkbox === perDayCheckbox && perDayCheckbox.checked) {
+            perHourCheckbox.checked = false;
+        }
+        if (checkbox === perHourCheckbox && perHourCheckbox.checked) {
+            perDayCheckbox.checked = false;
+        }
+    }
+    perDayCheckbox.addEventListener('change', () => handlePaymentTypeCheck(perDayCheckbox));
+    perHourCheckbox.addEventListener('change', () => handlePaymentTypeCheck(perHourCheckbox));
+    
+    workSalaryInput.addEventListener('blur', () => {
+        const value = workSalaryInput.value;
+        if(value) {
+            const formatted = formatPrice(value, true);
+            if (formatted !== 'Negotiable') {
+                workSalaryInput.value = formatted;
+            }
+        }
+    });
+
+    function generateWorkAd() {
+        const category = workCategoryInput.value.trim();
+        if (!category) {
+            workOutput.textContent = "Please enter a work category.";
+            return;
+        }
+        
+        let ad = `${category}.`;
+        const salary = workSalaryInput.value.trim();
+        
+        const formattedSalary = formatPrice(salary, true);
+
+        ad += ` Salary: ${formattedSalary}`;
+
+        if (perDayCheckbox.checked) {
+            ad += ' per day';
+        } else if (perHourCheckbox.checked) {
+            ad += ' per hour';
+        }
+
+        if (formattedSalary.includes('Million') || formattedSalary.includes('Billion') || formattedSalary === 'Negotiable' || perDayCheckbox.checked || perHourCheckbox.checked) {
+            ad += '.';
+        }
+        workOutput.textContent = ad;
+    }
+
+    function resetWorkForm() {
+        workCategoryInput.value = '';
+        workSalaryInput.value = '';
+        perDayCheckbox.checked = false;
+        perHourCheckbox.checked = false;
+        workOutput.textContent = '';
+    }
+
+    workGenerateBtn.addEventListener('click', generateWorkAd);
+    workCopyBtn.addEventListener('click', () => copyToClipboard(workOutput.textContent, workCopyBtn, resetWorkForm));
+
+    // --- DATING ADS LOGIC ---
+    const datingCustomSelect = document.getElementById('datingCustomSelect');
+    const datingSelectButton = datingCustomSelect.querySelector('.select-button');
+    const datingSelectedValue = document.getElementById('datingSelectedValue');
+    const datingDropdown = datingCustomSelect.querySelector('.select-dropdown');
+    const datingSearchInput = document.getElementById('datingSearchInput');
+    const datingOptionsContainer = document.getElementById('datingOptionsContainer');
+    const datingFullNameGroup = document.getElementById('datingFullNameGroup');
+    const datingFullNameInput = document.getElementById('datingFullName');
+    const datingOutput = document.getElementById('datingOutput');
+    const datingCopyBtn = document.getElementById('datingCopyBtn');
+
+    const datingOptions = [
+        'Looking for a specific person.',
+        'Looking for a family.',
+        'Looking for family members.',
+        'Looking for family friends.',
+        'Looking for friends.',
+        'Looking for a friend.',
+        'Looking for a wife.',
+        'Looking for a husband.',
+        'Looking for a girlfriend.',
+        'Looking for a boyfriend.',
+        'Looking for a date.'
+    ];
+
+    function populateDatingOptions(filter = '') {
+        datingOptionsContainer.innerHTML = '';
+        const filteredOptions = datingOptions.filter(option => option.toLowerCase().includes(filter.toLowerCase()));
+        
+        filteredOptions.forEach(option => {
+            const optionDiv = document.createElement('div');
+            optionDiv.textContent = option;
+            optionDiv.addEventListener('click', () => {
+                datingSelectedValue.textContent = option;
+                closeDatingDropdown();
+                generateDatingAd();
+            });
+            datingOptionsContainer.appendChild(optionDiv);
+        });
+    }
+
+    function closeDatingDropdown() {
+        datingDropdown.classList.add('hidden');
+        datingSelectButton.classList.remove('open');
+    }
+    
+    function generateDatingAd() {
+        const selectedOption = datingSelectedValue.textContent;
+        let ad = '';
+
+        if (selectedOption === 'Select an option...') {
+            datingOutput.textContent = '';
+            datingCopyBtn.disabled = true;
+            datingFullNameGroup.classList.add('hidden');
+            return;
+        }
+
+        if (selectedOption === 'Looking for a specific person.') {
+            datingFullNameGroup.classList.remove('hidden');
+            const fullName = datingFullNameInput.value.trim();
+            ad = fullName ? `Looking for ${fullName}.` : 'Looking for a specific person.';
+        } else {
+            datingFullNameGroup.classList.add('hidden');
+            ad = selectedOption;
+        }
+
+        datingOutput.textContent = ad;
+        datingCopyBtn.disabled = false;
+    }
+
+    function resetDatingForm() {
+        datingSelectedValue.textContent = 'Select an option...';
+        datingFullNameInput.value = '';
+        datingSearchInput.value = '';
+        populateDatingOptions();
+        generateDatingAd();
+    }
+
+    datingSelectButton.addEventListener('click', () => {
+        const isOpen = !datingDropdown.classList.contains('hidden');
+        if (isOpen) {
+            closeDatingDropdown();
+        } else {
+            datingDropdown.classList.remove('hidden');
+            datingSelectButton.classList.add('open');
+            populateDatingOptions();
+            datingSearchInput.focus();
+        }
+    });
+
+    datingSearchInput.addEventListener('input', () => {
+        populateDatingOptions(datingSearchInput.value);
+    });
+    
+    datingFullNameInput.addEventListener('input', generateDatingAd);
+
+    datingCopyBtn.addEventListener('click', () => copyToClipboard(datingOutput.textContent, datingCopyBtn, resetDatingForm));
+
+    document.addEventListener('click', (e) => {
+        if (!datingCustomSelect.contains(e.target)) {
+            closeDatingDropdown();
+        }
+    });
+    
+    // Initial population
+    populateDatingOptions();
+});
+
+// --- CONTACT PAGE FUNCTIONS ---
+
+// Open/Close Forms
+function openBugReport() {
+    closeForms();
+    document.getElementById('bugReportForm').classList.remove('hidden');
+}
+
+function openFeedback() {
+    closeForms();
+    document.getElementById('feedbackForm').classList.remove('hidden');
+}
+
+function closeForms() {
+    document.getElementById('bugReportForm').classList.add('hidden');
+    document.getElementById('feedbackForm').classList.add('hidden');
+    // Clear forms
+    document.getElementById('bugSection').value = '';
+    document.getElementById('bugDescription').value = '';
+    document.getElementById('feedbackType').value = '';
+    document.getElementById('feedbackDescription').value = '';
+    document.getElementById('bugReportOutput').textContent = '';
+    document.getElementById('feedbackOutput').textContent = '';
+    document.getElementById('copyBugReport').disabled = true;
+    document.getElementById('copyFeedback').disabled = true;
+}
+
+// Generate Bug Report
+function generateBugReport() {
+    const section = document.getElementById('bugSection').value;
+    const description = document.getElementById('bugDescription').value.trim();
+    
+    if (!section || !description) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    const report = `🐛 **BUG REPORT** - Grand RP Ads Generator Suite
+
+📍 **Section:** ${section}
+📝 **Description:** ${description}
+⏰ **Reported:** ${new Date().toLocaleString()}
+🌐 **Browser:** ${navigator.userAgent.split(')')[0]})
+
+**Steps to reproduce (if applicable):**
+1. Go to ${section} section
+2. [Add your steps here]
+
+**Expected vs Actual:**
+- Expected: [What should happen]
+- Actual: [What actually happened]
+
+**Additional Info:**
+Please contact Lord Mashle for assistance.`;
+    
+    document.getElementById('bugReportOutput').textContent = report;
+    document.getElementById('copyBugReport').disabled = false;
+    showNotification('Bug report generated! Copy and send via Discord.');
+}
+
+// Generate Feedback
+function generateFeedback() {
+    const type = document.getElementById('feedbackType').value;
+    const description = document.getElementById('feedbackDescription').value.trim();
+    
+    if (!type || !description) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    let emoji = '💬';
+    switch (type) {
+        case 'Feature Request': emoji = '✨'; break;
+        case 'Improvement': emoji = '🚀'; break;
+        case 'General Feedback': emoji = '💬'; break;
+        case 'Compliment': emoji = '🎉'; break;
+    }
+    
+    const feedback = `${emoji} **${type.toUpperCase()}** - Grand RP Ads Generator Suite
+
+📝 **Feedback:** ${description}
+⏰ **Submitted:** ${new Date().toLocaleString()}
+👤 **From:** Anonymous User
+
+**About the App:**
+Grand RP Ads Generator Suite v2.0 - Enhanced Edition
+Developed by Lord Mashle
+
+Thank you for your feedback! 🙏`;
+    
+    document.getElementById('feedbackOutput').textContent = feedback;
+    document.getElementById('copyFeedback').disabled = false;
+    showNotification('Feedback message generated! Copy and send via Discord.');
+}
+
+// Copy Functions for Contact Forms
+document.addEventListener('DOMContentLoaded', () => {
+    const copyBugReportBtn = document.getElementById('copyBugReport');
+    const copyFeedbackBtn = document.getElementById('copyFeedback');
+    
+    if (copyBugReportBtn) {
+        copyBugReportBtn.addEventListener('click', () => {
+            copyToClipboard(document.getElementById('bugReportOutput').textContent, copyBugReportBtn, () => {
+                showNotification('Bug report copied! Now send it via Discord.');
+                setTimeout(closeForms, 1500);
+            });
+        });
+    }
+    
+    if (copyFeedbackBtn) {
+        copyFeedbackBtn.addEventListener('click', () => {
+            copyToClipboard(document.getElementById('feedbackOutput').textContent, copyFeedbackBtn, () => {
+                showNotification('Feedback copied! Now send it via Discord.');
+                setTimeout(closeForms, 1500);
+            });
+        });
+    }
+});
+
