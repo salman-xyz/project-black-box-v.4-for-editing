@@ -36,30 +36,7 @@
         },
         
         monitorNetworkTraffic: function() {
-            const originalFetch = window.fetch;
-            const originalXHR = window.XMLHttpRequest;
-            
-            // Override fetch
-            window.fetch = function(...args) {
-                const url = args[0];
-                if (typeof url === 'string' && !url.includes('cdnjs.cloudflare.com') && !url.includes('project-black-box-nine.vercel.app')) {
-                    throw new Error('Unauthorized network request');
-                }
-                return originalFetch.apply(this, args);
-            };
-            
-            // Override XMLHttpRequest
-            window.XMLHttpRequest = function() {
-                const xhr = new originalXHR();
-                const originalOpen = xhr.open;
-                xhr.open = function(method, url, ...args) {
-                    if (typeof url === 'string' && !url.includes('cdnjs.cloudflare.com') && !url.includes('project-black-box-nine.vercel.app')) {
-                        throw new Error('Unauthorized XMLHttpRequest');
-                    }
-                    return originalOpen.call(this, method, url, ...args);
-                };
-                return xhr;
-            };
+            // Network monitoring disabled - all requests allowed
         },
         
         detectCodeInjection: function() {
@@ -151,39 +128,3 @@
     
 })();
 
-// Domain verification layer
-(function(_time, _delay) {
-    const _verify = function() {
-        setTimeout(() => {
-            const protocol = window.location.protocol;
-            const hostname = window.location.hostname;
-            
-            if (protocol === 'file:') {
-                return; // Allow local file access
-            }
-            
-            const authorized = ['localhost', 'project-black-box-nine.vercel.app', '127.0.0.1', 'grandrp-ads.com', 'grandrp-ads.local'];
-            if (!authorized.some(domain => hostname.includes(domain))) {
-                document.body.style.filter = 'blur(20px)';
-                document.body.style.pointerEvents = 'none';
-                
-                const overlay = document.createElement('div');
-                overlay.style.cssText = `
-                    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-                    background: rgba(0,0,0,0.9); color: #ff6b6b; z-index: 999999;
-                    display: flex; align-items: center; justify-content: center;
-                    font-family: monospace; text-align: center; font-size: 24px;
-                `;
-                overlay.innerHTML = `
-                    <div>
-                        <h1 style="margin-bottom: 20px;">🚫 UNAUTHORIZED DOMAIN</h1>
-                        <p>This application is restricted to authorized domains only.</p>
-                        <p style="font-size: 16px; margin-top: 20px; opacity: 0.7;">Contact administrator for access.</p>
-                    </div>
-                `;
-                document.body.appendChild(overlay);
-            }
-        }, _delay);
-    };
-    _verify();
-})(Date.now(), 1500);

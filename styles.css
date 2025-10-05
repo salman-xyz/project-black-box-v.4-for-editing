@@ -65,14 +65,21 @@ body {
 .main-nav {
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap; /* Allow wrapping on all viewports */
+    gap: 8px; /* Spacing between nav items when wrapped */
     margin: 0 auto 25px auto;
     background: var(--secondary-bg);
     padding: 8px;
     border-radius: 15px;
     box-shadow: 0 8px 25px var(--shadow-light);
-    width: max-content;
+    width: 100%; /* Use available width to enable wrapping */
+    max-width: 900px; /* Match base container width for visual alignment */
     animation: fadeInDown 0.5s ease-out;
     border: 1px solid var(--border-color);
+    position: sticky; /* Stick to top when scrolling */
+    top: 0; /* Start at top of viewport */
+    z-index: 900; /* Above page content, below floating UI */
 }
 
 .main-nav a {
@@ -82,6 +89,10 @@ body {
     padding: 10px 20px;
     border-radius: 10px;
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    white-space: nowrap; /* Keep each nav item on a single line */
+    position: relative; /* required for animated border */
+    overflow: hidden;   /* clip animated border to rounded corners */
+    z-index: 0;         /* establish stacking context for ::before */
 }
 
 .main-nav a:hover {
@@ -93,6 +104,33 @@ body {
     background: var(--accent-color);
     color: white;
     box-shadow: 0 4px 15px rgba(0, 122, 255, 0.2);
+}
+
+/* Reflection shimmer effect on nav items */
+.main-nav a::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -30%;
+    width: 30%;
+    height: 200%;
+    transform: translateX(-150%) rotate(25deg);
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%);
+    opacity: 0;
+    pointer-events: none;
+    filter: blur(0.5px);
+}
+
+.main-nav a:hover::after,
+.main-nav a.active::after {
+    animation: nav-reflection 1.1s ease-out forwards;
+}
+
+@keyframes nav-reflection {
+    0% { transform: translateX(-150%) rotate(25deg); opacity: 0; }
+    20% { opacity: 0.7; }
+    50% { opacity: 0.9; }
+    100% { transform: translateX(250%) rotate(25deg); opacity: 0; }
 }
 
 /* Main Container */
@@ -324,6 +362,23 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 /* Theme Toggle */
 .theme-toggle {
     position: fixed; top: 20px; right: 20px; z-index: 1000;
+}
+
+/* When theme toggle is inside the nav, place it inline and responsive */
+.main-nav .theme-toggle {
+    position: static;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 767px) {
+    .main-nav .theme-toggle {
+        order: 99; /* push to the end and allow it to wrap to its own row */
+        width: 100%;
+        justify-content: center;
+        margin-left: 0;
+    }
 }
 .theme-btn {
     background: var(--secondary-bg); border: 1px solid var(--border-color); color: var(--primary-text);
@@ -1063,6 +1118,83 @@ img {
 }
 
 
+/* --- ICON ANIMATIONS (GLOBAL) --- */
+/* Smooth transitions for all Font Awesome icons */
+.fas, .far, .fab {
+    transition: transform 0.3s ease, color 0.3s ease, text-shadow 0.3s ease;
+    will-change: transform;
+}
+
+/* Animate icons in all primary sections (nav, content containers, footer) */
+.main-nav i, .main-nav svg,
+.container i, .container svg,
+.main-footer i, .main-footer svg {
+    animation: icon-float 3.4s ease-in-out infinite;
+}
+
+/* Subtle float for header icons */
+.header h1 i {
+    animation: icon-float 3.2s ease-in-out infinite;
+}
+
+/* Contact card large icons gently breathe */
+.contact-icon i {
+    animation: icon-breathe 4s ease-in-out infinite;
+}
+
+/* Social icon hover pop */
+.social-btn:hover i {
+    transform: scale(1.2) rotate(8deg);
+}
+
+/* Footer protection badges: tiny jiggle on hover */
+.protection-badge:hover i {
+    animation: icon-jiggle 0.6s ease-in-out;
+}
+
+/* Footer features list icons: subtle glow on hover */
+.footer-features li:hover i {
+    transform: scale(1.15);
+    text-shadow: 0 0 10px rgba(52, 199, 89, 0.5);
+}
+
+/* Theme button icon playful tilt on hover */
+.theme-btn:hover i {
+    transform: rotate(-20deg) scale(1.05);
+}
+
+/* Section headings with icons (FAQ, Contact, etc.) */
+.contact-methods h2 i,
+.faq-section h2 i {
+    animation: icon-float 3.6s ease-in-out infinite;
+}
+
+@keyframes icon-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes icon-breathe {
+    0%, 100% { text-shadow: 0 0 0 var(--accent-color); }
+    50% { text-shadow: 0 0 12px var(--accent-color); }
+}
+
+@keyframes icon-jiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+    75% { transform: rotate(-3deg); }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .fas, .far, .fab { transition-duration: 0.01ms !important; }
+    .header h1 i,
+    .contact-icon i,
+    .contact-methods h2 i,
+    .faq-section h2 i { animation: none !important; }
+}
+
 /* --- MOBILE TOUCH OPTIMIZATIONS --- */
 
 /* Better touch targets for mobile */
@@ -1104,6 +1236,17 @@ img {
     .theme-toggle {
         top: calc(20px + env(safe-area-inset-top));
     }
+
+    .main-nav {
+        top: env(safe-area-inset-top); /* Respect device notch/safe area */
+    }
+
+    /* Inside nav, keep inline placement in standalone mode as well */
+    .main-nav .theme-toggle {
+        position: static;
+        top: auto;
+        right: auto;
+    }
 }
 
 /* Dark mode optimizations */
@@ -1119,6 +1262,9 @@ img {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+    .main-nav a::after {
+        animation: none !important;
     }
 }
 
@@ -1267,6 +1413,9 @@ img {
         max-width: 1200px;
         padding: 45px;
     }
+    .main-nav {
+        max-width: 1200px; /* Keep nav aligned with container */
+    }
     .header h1 {
         font-size: 3em;
     }
@@ -1284,6 +1433,7 @@ img {
     .main-nav {
         flex-wrap: wrap;
         gap: 5px;
+        max-width: 1000px; /* Align with container */
     }
     .main-nav a {
         padding: 12px 18px;
@@ -1302,6 +1452,7 @@ img {
         flex-wrap: wrap;
         gap: 8px;
         margin: 0 20px 25px 20px;
+        max-width: 720px; /* Align with container */
     }
     .main-nav a {
         padding: 10px 16px;

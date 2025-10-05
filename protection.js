@@ -198,37 +198,9 @@
 		};
 	}
 
-	// Domain validation
+	// Domain validation - DISABLED
 	function validateDomain() {
-		const allowedDomains = [
-			"localhost",
-			"127.0.0.1",
-			"file://",
-			"project-black-box-nine.vercel.app",
-			"project-black-box-two.vercel.app",
-		];
-
-		const currentDomain =
-			window.location.hostname || window.location.protocol;
-		const isValidDomain = allowedDomains.some(
-			(domain) =>
-				currentDomain.includes(domain) ||
-				window.location.protocol === "file:"
-		);
-
-		if (!isValidDomain && window.location.protocol !== "file:") {
-			document.body.innerHTML = `
-                <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(45deg,#667eea,#764ba2);color:white;font-family:monospace;text-align:center;">
-                    <div>
-                        <h1 style="font-size:48px;margin-bottom:20px;">🛡️</h1>
-                        <h2>Unauthorized Domain</h2>
-                        <p>This application is protected and can only run on authorized domains.</p>
-                        <p style="margin-top:20px;opacity:0.8;">Domain: ${currentDomain}</p>
-                    </div>
-                </div>
-            `;
-			return false;
-		}
+		// Domain validation disabled - all domains allowed
 		return true;
 	}
 
