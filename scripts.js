@@ -47,12 +47,15 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
-	document.body.addEventListener("click", function (e) {
-		if (e.target.matches(".nav-link")) {
-			e.preventDefault();
-			switchPage(e.target.dataset.page);
-		}
-	});
+    document.body.addEventListener('click', function(e) {
+        if (e.target.matches('.nav-link')) {
+            e.preventDefault();
+            // Click feedback: animate RGB border ring
+            e.target.classList.add('clicked');
+            setTimeout(() => e.target.classList.remove('clicked'), 900);
+            switchPage(e.target.dataset.page);
+        }
+    });
 
 	// Handle initial page load from hash or default to first page
 	function handlePageLoad() {

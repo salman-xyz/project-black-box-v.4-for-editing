@@ -88,11 +88,20 @@ body {
     font-weight: 600;
     padding: 10px 20px;
     border-radius: 10px;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: all 0.2s ease; /* slightly snappier for click feedback */
     white-space: nowrap; /* Keep each nav item on a single line */
     position: relative; /* required for animated border */
     overflow: hidden;   /* clip animated border to rounded corners */
     z-index: 0;         /* establish stacking context for ::before */
+    border: 1px solid var(--border-color); /* make it look like a button */
+    background: var(--secondary-bg);
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+
+/* Pressed visual feedback */
+.main-nav a:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 1px 4px var(--shadow-light);
 }
 
 .main-nav a:hover {
@@ -119,6 +128,44 @@ body {
     opacity: 0;
     pointer-events: none;
     filter: blur(0.5px);
+}
+
+/* RGB animated border on click via pseudo-element */
+.main-nav a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px; /* border thickness */
+    border-radius: 12px;
+    background: conic-gradient(
+        from 0deg,
+        #ff0040,
+        #ff9f0a,
+        #ffe600,
+        #34c759,
+        #00c3ff,
+        #5856d6,
+        #ff2d55,
+        #ff0040
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0; /* only visible during click animation */
+    pointer-events: none;
+}
+
+/* Triggered class for click animation */
+.main-nav a.clicked::before {
+    opacity: 1;
+    animation: nav-rgb 0.9s linear forwards;
+}
+
+@keyframes nav-rgb {
+    0%   { transform: rotate(0deg);   opacity: 1; }
+    100% { transform: rotate(360deg); opacity: 0; }
 }
 
 .main-nav a:hover::after,
@@ -1193,6 +1240,7 @@ img {
     .contact-icon i,
     .contact-methods h2 i,
     .faq-section h2 i { animation: none !important; }
+    .main-nav a.clicked::before { animation: none !important; opacity: 0 !important; }
 }
 
 /* --- MOBILE TOUCH OPTIMIZATIONS --- */
