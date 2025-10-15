@@ -2179,6 +2179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"classic military backpack skin",
 		"memo bag with ladudu skin",
 		"Essential branded pants",
+		"LV backpack with water prints skin",
 	];
 	const colors = [
 		"Red",
