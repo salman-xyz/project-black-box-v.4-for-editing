@@ -663,6 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"SuperVolito Carbon",
 		"Swift Deluxe",
 		"Volatus",
+		"Mammoth Hum EV",
 	];
 	setupAutocomplete(carNameInput, carNameSuggestions, carNames);
 	setupAutocomplete(tradingCarNameInput, tradingCarNameSuggestions, carNames);
@@ -1508,6 +1509,8 @@ document.addEventListener("DOMContentLoaded", () => {
 		"pet robobeast",
 		"pet Cyberdog",
 		"Maserati Granturismo container",
+		"pet scary bear",
+		"pet skeleton bear",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -2180,6 +2183,15 @@ document.addEventListener("DOMContentLoaded", () => {
 		"memo bag with ladudu skin",
 		"Essential branded pants",
 		"LV backpack with water prints skin",
+		"sneakers with neon spikes",
+		"spiked toxic mask",
+		"wide brand pants",
+		"TSUM collection 3 T-shirt",
+		"snake around the body accessory",
+		"pot and pan headwear",
+		"Coffin backpack skin",
+		"kawaii rabbit bunny fabric backpack skin",
+		"womens denim heeled boots",
 	];
 	const colors = [
 		"Red",
@@ -2524,7 +2536,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"near Stock Exchange",
 		"near Residential complex",
 		"near Auto Salon",
-		"near Fight Club",
+		"near Fight Club Bar",
 		"near Hospital",
 		"near Sandy Hospital",
 		"near Diamond Bar",
