@@ -2682,6 +2682,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Looking for work as a lawyer",
 		"Hiring a DJ",
 		"Hiring a personal assistant",
+		"Hiring a lawyer",
 	];
 	setupAutocomplete(
 		workCategoryInput,
