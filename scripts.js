@@ -1511,6 +1511,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Maserati Granturismo container",
 		"pet scary bear",
 		"pet skeleton bear",
+		"big Christmas gift",
+		"small Christmas gift",
+		"Christmas gift",
+		"pet candy cane",
+		"opened gift paper",
+		"Christmas market stall",
 	];
 
 	function createItemRow(isFirst = false) {
