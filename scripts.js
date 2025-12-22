@@ -2198,6 +2198,8 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Coffin backpack skin",
 		"kawaii rabbit bunny fabric backpack skin",
 		"womens denim heeled boots",
+		"snowman on the shoulder accessory",
+		"gingerbread house backpack skin",
 	];
 	const colors = [
 		"Red",
