@@ -704,10 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	function generateCarAd() {
 		const carName = carNameInput.value.trim();
-		if (!carName) {
-			carOutput.textContent = "";
-			return;
-		}
+
 
 		const isTrading = carIsTradingCheckbox.checked;
 		const tradingCarName = tradingCarNameInput.value.trim();
@@ -763,9 +760,16 @@ document.addEventListener("DOMContentLoaded", () => {
 		const priceLabel = carTransactionType === "Buying" ? "Budget" : "Price";
 		const formattedPrice = formatPrice(carPriceInput.value);
 
-		let ad = `${transactionText} "${carName}"`;
+		let ad = "";
+		if (carName) {
+			ad = `${transactionText} "${carName}"`;
+		} else {
+			ad = `${transactionText} a car`;
+		}
 		if (isTrading && tradingCarName) {
 			ad = `Selling or trading "${carName}" for "${tradingCarName}"`;
+		} else if (isTrading && !carName && tradingCarName) {
+			ad = `Selling or trading a car for "${tradingCarName}"`;
 		}
 		ad += `${configText}${extrasText}.`;
 
@@ -2479,7 +2483,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const businessOutput = document.getElementById("businessOutput");
 	const businessGenerateBtn = document.getElementById("businessGenerateBtn");
 	const businessCopyBtn = document.getElementById("businessCopyBtn");
-	const businessClearBtn = document.getElementById("businessClearBtn");
+
 
 	let businessTransactionType = "Buying";
 	const businessNames = [
@@ -2677,7 +2681,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 
 	businessGenerateBtn.addEventListener("click", generateBusinessAd);
-	businessClearBtn.addEventListener("click", resetBusinessForm);
+
 	businessCopyBtn.addEventListener("click", () =>
 		copyToClipboard(
 			businessOutput.textContent,
