@@ -41,6 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		if (targetPage) targetPage.classList.remove("hidden");
 		if (targetLink) targetLink.classList.add("active");
 
+		// Reset scroll position
+		const mainContent = document.querySelector('.main-content-scrollable');
+		if (mainContent) mainContent.scrollTop = 0;
+
 		const newHash = pageId.replace("-page", "");
 		if (window.location.hash !== `#${newHash}`) {
 			window.location.hash = newHash;
@@ -89,16 +93,16 @@ document.addEventListener("DOMContentLoaded", () => {
 			return isNaN(millionValue)
 				? "Negotiable"
 				: withCurrency
-				? `$${millionValue} Million`
-				: `${millionValue} Million`;
+					? `$${millionValue} Million`
+					: `${millionValue} Million`;
 		}
 		if (input.endsWith("b")) {
 			const billionValue = parseFloat(input.slice(0, -1));
 			return isNaN(billionValue)
 				? "Negotiable"
 				: withCurrency
-				? `$${billionValue} Billion`
-				: `${billionValue} Billion`;
+					? `$${billionValue} Billion`
+					: `${billionValue} Billion`;
 		}
 
 		// Handle thousands and plain numbers
@@ -1535,10 +1539,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <input type="checkbox" id="plural-${rowId}" class="plural-cb">
                 <label for="plural-${rowId}">Plural (s)</label>
             </div>
-            ${
-				!isFirst
-					? `<button type="button" class="remove-item-btn">&times;</button>`
-					: ""
+            ${!isFirst
+				? `<button type="button" class="remove-item-btn">&times;</button>`
+				: ""
 			}
         `;
 
@@ -1729,7 +1732,23 @@ document.addEventListener("DOMContentLoaded", () => {
 	itemClearBtn.addEventListener("click", () => {
 		itemsContainer.innerHTML = "";
 		createItemRow(true);
+
+		// Reset transaction type to Selling
+		itemTransactionBtns.forEach((b) => b.classList.remove("active"));
+		document
+			.querySelector('.item-transaction-btn[data-type="Selling"]')
+			.classList.add("active");
+		itemTransactionType = "Selling";
+
+		// Reset checkboxes
+		isTradingCheckbox.checked = false;
+		document.getElementById("inBulk").checked = false;
+		document.getElementById("respectively").checked = false;
+
 		updateFormState();
+
+		// Clear output explicitly
+		itemOutput.textContent = "";
 	});
 
 	document
@@ -2239,10 +2258,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		section.innerHTML = `
             <h3>Clothing Item ${count}</h3>
-            ${
-				!isFirst
-					? `<button type="button" class="remove-clothing-btn">&times;</button>`
-					: ""
+            ${!isFirst
+				? `<button type="button" class="remove-clothing-btn">&times;</button>`
+				: ""
 			}
             <div class="grid-2-col">
                 <div class="input-group">
@@ -2796,6 +2814,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const datingFullNameInput = document.getElementById("datingFullName");
 	const datingOutput = document.getElementById("datingOutput");
 	const datingCopyBtn = document.getElementById("datingCopyBtn");
+	const datingResetBtn = document.getElementById("datingResetBtn");
 
 	const datingOptions = [
 		"Looking for a specific person.",
@@ -2887,12 +2906,9 @@ document.addEventListener("DOMContentLoaded", () => {
 	datingFullNameInput.addEventListener("input", generateDatingAd);
 
 	datingCopyBtn.addEventListener("click", () =>
-		copyToClipboard(
-			datingOutput.textContent,
-			datingCopyBtn,
-			resetDatingForm
-		)
+		copyToClipboard(datingOutput.textContent, datingCopyBtn)
 	);
+	datingResetBtn.addEventListener("click", resetDatingForm);
 
 	document.addEventListener("click", (e) => {
 		if (!datingCustomSelect.contains(e.target)) {
@@ -3044,3 +3060,5 @@ document.addEventListener("DOMContentLoaded", () => {
 		});
 	}
 });
+
+
