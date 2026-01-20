@@ -129,6 +129,19 @@ document.addEventListener("DOMContentLoaded", () => {
 		return number.toLocaleString("de-DE");
 	}
 
+	// Function to handle disabling "each" checkbox if price is empty
+	function handlePriceEachDisabled(priceInput, eachCheckbox) {
+		const updateEachState = () => {
+			const hasPrice = priceInput.value.trim() !== "";
+			eachCheckbox.disabled = !hasPrice;
+			if (!hasPrice) {
+				eachCheckbox.checked = false;
+			}
+		};
+		priceInput.addEventListener("input", updateEachState);
+		updateEachState(); // Initial check
+	}
+
 	// Copy utility
 	function copyToClipboard(text, button, callback) {
 		if (!text || text.trim() === "" || text.includes("will appear here")) {
@@ -227,7 +240,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const carPriceInput = document.getElementById("carPrice");
 	const carPriceLabel = document.getElementById("carPriceLabel");
 	const carOutput = document.getElementById("carOutput");
-	const carGenerateBtn = document.getElementById("carGenerateBtn");
 	const carCopyBtn = document.getElementById("carCopyBtn");
 	let carTransactionType = "Buying";
 
@@ -668,6 +680,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Swift Deluxe",
 		"Volatus",
 		"Mammoth Hum EV",
+		"motorbike",
+		"bike",
+		"motorcycle",
+		"plane",
+		"helicopter",
+		"boat",
 	];
 	setupAutocomplete(carNameInput, carNameSuggestions, carNames);
 	setupAutocomplete(tradingCarNameInput, tradingCarNameSuggestions, carNames);
@@ -679,6 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			carTransactionType = btn.dataset.type;
 			carPriceLabel.textContent =
 				carTransactionType === "Buying" ? "Budget" : "Price";
+			generateCarAd();
 		});
 	});
 
@@ -700,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		} else {
 			buyingBtn.classList.remove("disabled");
 		}
+		generateCarAd();
 	});
 
 	function generateCarAd() {
@@ -760,17 +780,37 @@ document.addEventListener("DOMContentLoaded", () => {
 		const priceLabel = carTransactionType === "Buying" ? "Budget" : "Price";
 		const formattedPrice = formatPrice(carPriceInput.value);
 
+		const specialVehicles = [
+			"motorbike",
+			"bike",
+			"motorcycle",
+			"plane",
+			"helicopter",
+			"boat",
+		];
+		const isSpecial = specialVehicles.includes(carName.toLowerCase());
+		const isSpecialTrading = specialVehicles.includes(tradingCarName.toLowerCase());
+
 		let ad = "";
 		if (carName) {
-			ad = `${transactionText} "${carName}"`;
+			if (isSpecial) {
+				ad = `${transactionText} a ${carName}`;
+			} else {
+				ad = `${transactionText} "${carName}"`;
+			}
 		} else {
 			ad = `${transactionText} a car`;
 		}
+
 		if (isTrading && tradingCarName) {
-			ad = `Selling or trading "${carName}" for "${tradingCarName}"`;
+			const carLabel = isSpecial ? `a ${carName}` : `"${carName}"`;
+			const tradingLabel = isSpecialTrading ? `a ${tradingCarName}` : `"${tradingCarName}"`;
+			ad = `Selling or trading ${carLabel} for ${tradingLabel}`;
 		} else if (isTrading && !carName && tradingCarName) {
-			ad = `Selling or trading a car for "${tradingCarName}"`;
+			const tradingLabel = isSpecialTrading ? `a ${tradingCarName}` : `"${tradingCarName}"`;
+			ad = `Selling or trading a car for ${tradingLabel}`;
 		}
+
 		ad += `${configText}${extrasText}.`;
 
 		if (
@@ -830,10 +870,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		carOutput.textContent = "Your car advertisement will appear here...";
 	}
 
-	carGenerateBtn.addEventListener("click", generateCarAd);
 	carCopyBtn.addEventListener("click", () =>
 		copyToClipboard(carOutput.textContent, carCopyBtn, resetCarForm)
 	);
+
+	document.getElementById("car-ads-page").addEventListener("input", generateCarAd);
 
 	// --- HOUSE ADS LOGIC ---
 	const houseTransactionBtns = document.querySelectorAll(
@@ -856,7 +897,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const housePriceInput = document.getElementById("housePrice");
 	const housePriceLabel = document.getElementById("housePriceLabel");
 	const houseOutput = document.getElementById("houseOutput");
-	const houseGenerateBtn = document.getElementById("houseGenerateBtn");
 	const houseCopyBtn = document.getElementById("houseCopyBtn");
 	let houseTransactionType = "Selling";
 
@@ -920,6 +960,7 @@ document.addEventListener("DOMContentLoaded", () => {
 				// Selling
 				housePriceLabel.textContent = "Price";
 			}
+			generateHouseAd();
 		});
 	});
 
@@ -1062,10 +1103,11 @@ document.addEventListener("DOMContentLoaded", () => {
 			"Your house advertisement will appear here...";
 	}
 
-	houseGenerateBtn.addEventListener("click", generateHouseAd);
 	houseCopyBtn.addEventListener("click", () =>
 		copyToClipboard(houseOutput.textContent, houseCopyBtn, resetHouseForm)
 	);
+
+	document.getElementById("house-ads-page").addEventListener("input", generateHouseAd);
 
 	// --- ITEMS ADS (TRANSACTIONFORGE) LOGIC ---
 	const itemTransactionBtns = document.querySelectorAll(
@@ -1078,14 +1120,13 @@ document.addEventListener("DOMContentLoaded", () => {
 	const inBulkCheckbox = document.getElementById("inBulk");
 	const respectivelyCheckbox = document.getElementById("respectively");
 	const itemOutput = document.getElementById("itemOutput");
-	const itemGenerateBtn = document.getElementById("itemGenerateBtn");
 	const itemCopyResetBtn = document.getElementById("itemCopyResetBtn");
 	const pricingLabel = document.getElementById("pricingLabel");
 	const itemsLabel = document.getElementById("itemsLabel");
 
 	// Define type restrictions for specific items
 	const itemTypeRestrictions = {
-		"platinum prime ticket": [7, 10, 15, 20, 21, 30, 60],
+		"platinum prime ticket": [7, 10, 15, 20, 21, 30],
 		"prime ticket": [7, 10, 15, 20, 21, 30],
 		"starter prime ticket": [7, 10, 15, 20, 21, 30]
 	};
@@ -1469,11 +1510,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Valentine gift",
 		"wire",
 		"flame and water lottery ticket",
-		"a car,",
-		"a motorbike,",
-		"a plane,",
-		"a helicopter,",
-		"a boat",
 		"resource miners ticket",
 		"pet cute hippo",
 		"pet cute hippo",
@@ -1572,6 +1608,10 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `;
 		pricingContainer.appendChild(row);
+
+		const priceInput = row.querySelector(".price-input");
+		const eachCb = row.querySelector(".each-cb");
+		handlePriceEachDisabled(priceInput, eachCb);
 	}
 
 	function updateFormState() {
@@ -1613,6 +1653,7 @@ document.addEventListener("DOMContentLoaded", () => {
 				createPriceRow();
 			}
 		}
+		generateItemAd();
 	}
 
 	function generateItemAd() {
@@ -1723,8 +1764,6 @@ document.addEventListener("DOMContentLoaded", () => {
 			updateFormState();
 		}
 	});
-	itemGenerateBtn.addEventListener("click", generateItemAd);
-
 	itemCopyResetBtn.addEventListener("click", () => {
 		if (itemOutput.textContent) {
 			copyToClipboard(itemOutput.textContent, itemCopyResetBtn);
@@ -1754,9 +1793,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	document
 		.getElementById("items-ads-page")
-		.addEventListener("input", () => {
-			// Auto-generation is now manual via Generate button
-		});
+		.addEventListener("input", generateItemAd);
 	createItemRow(true);
 	updateFormState();
 
@@ -1774,7 +1811,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"clothingRespectively"
 	);
 	const clothingOutput = document.getElementById("clothingOutput");
-	const clothingGenerateBtn = document.getElementById("clothingGenerateBtn");
 	const clothingCopyBtn = document.getElementById("clothingCopyBtn");
 
 	let clothingTransactionType = "Buying";
@@ -2322,6 +2358,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 
 		clothingItemsContainer.appendChild(section);
+
+		const priceInput = section.querySelector(".clothing-price");
+		const eachCb = section.querySelector(".clothing-each-cb");
+		handlePriceEachDisabled(priceInput, eachCb);
+
 		updateAddClothingBtnState();
 	}
 
@@ -2442,6 +2483,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			);
 			btn.classList.add("active");
 			clothingTransactionType = btn.dataset.type;
+			generateClothingAd();
 		});
 	});
 
@@ -2451,7 +2493,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	});
 
-	clothingGenerateBtn.addEventListener("click", generateClothingAd);
 	clothingCopyBtn.addEventListener("click", () =>
 		copyToClipboard(
 			clothingOutput.textContent,
@@ -2459,6 +2500,8 @@ document.addEventListener("DOMContentLoaded", () => {
 			resetClothingForm
 		)
 	);
+
+	document.getElementById("clothing-ads-page").addEventListener("input", generateClothingAd);
 
 	createClothingItemSection(true);
 
@@ -2480,7 +2523,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const businessPriceInput = document.getElementById("businessPrice");
 	const businessPriceLabel = document.getElementById("businessPriceLabel");
 	const businessOutput = document.getElementById("businessOutput");
-	const businessGenerateBtn = document.getElementById("businessGenerateBtn");
 	const businessCopyBtn = document.getElementById("businessCopyBtn");
 
 
@@ -2609,6 +2651,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			businessTransactionType = btn.dataset.type;
 			businessPriceLabel.textContent =
 				businessTransactionType === "Buying" ? "Budget" : "Price";
+			generateBusinessAd();
 		});
 	});
 
@@ -2658,7 +2701,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 
 		businessOutput.textContent = ad;
-		businessCopyBtn.disabled = false;
 	}
 
 	function resetBusinessForm() {
@@ -2676,10 +2718,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		if (buyingButton) buyingButton.click();
 
 		businessOutput.textContent = "";
-		businessCopyBtn.disabled = true;
 	}
-
-	businessGenerateBtn.addEventListener("click", generateBusinessAd);
 
 	businessCopyBtn.addEventListener("click", () =>
 		copyToClipboard(
@@ -2688,6 +2727,8 @@ document.addEventListener("DOMContentLoaded", () => {
 			resetBusinessForm
 		)
 	);
+
+	document.getElementById("business-ads-page").addEventListener("input", generateBusinessAd);
 
 	// --- WORK ADS LOGIC ---
 	const workCategoryInput = document.getElementById("workCategory");
@@ -2698,7 +2739,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const perDayCheckbox = document.getElementById("perDay");
 	const perHourCheckbox = document.getElementById("perHour");
 	const workOutput = document.getElementById("workOutput");
-	const workGenerateBtn = document.getElementById("workGenerateBtn");
 	const workCopyBtn = document.getElementById("workCopyBtn");
 
 	const workSuggestions = [
@@ -2758,6 +2798,18 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	});
 
+	function handleWorkSalaryFrequencyState() {
+		const hasSalary = workSalaryInput.value.trim() !== "";
+		perDayCheckbox.disabled = !hasSalary;
+		perHourCheckbox.disabled = !hasSalary;
+		if (!hasSalary) {
+			perDayCheckbox.checked = false;
+			perHourCheckbox.checked = false;
+		}
+	}
+	workSalaryInput.addEventListener("input", handleWorkSalaryFrequencyState);
+	handleWorkSalaryFrequencyState(); // Initial check
+
 	function generateWorkAd() {
 		const category = workCategoryInput.value.trim();
 		if (!category) {
@@ -2798,10 +2850,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		workOutput.textContent = "";
 	}
 
-	workGenerateBtn.addEventListener("click", generateWorkAd);
 	workCopyBtn.addEventListener("click", () =>
 		copyToClipboard(workOutput.textContent, workCopyBtn, resetWorkForm)
 	);
+
+	document.getElementById("work-ads-page").addEventListener("input", generateWorkAd);
 
 	// --- DATING ADS LOGIC ---
 	const datingCustomSelect = document.getElementById("datingCustomSelect");
@@ -2817,7 +2870,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const datingFullNameInput = document.getElementById("datingFullName");
 	const datingOutput = document.getElementById("datingOutput");
 	const datingCopyBtn = document.getElementById("datingCopyBtn");
-	const datingResetBtn = document.getElementById("datingResetBtn");
 
 	const datingOptions = [
 		"Looking for a specific person.",
@@ -2909,9 +2961,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	datingFullNameInput.addEventListener("input", generateDatingAd);
 
 	datingCopyBtn.addEventListener("click", () =>
-		copyToClipboard(datingOutput.textContent, datingCopyBtn)
+		copyToClipboard(datingOutput.textContent, datingCopyBtn, resetDatingForm)
 	);
-	datingResetBtn.addEventListener("click", resetDatingForm);
 
 	document.addEventListener("click", (e) => {
 		if (!datingCustomSelect.contains(e.target)) {
