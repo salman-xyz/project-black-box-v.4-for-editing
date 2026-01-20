@@ -1354,7 +1354,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"low quality pickaxe",
 		"pineapple seeds",
 		"pineapples",
-		"platinum prime ticket",
 		"pool table",
 		"port wine 666",
 		"power booster",
