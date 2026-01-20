@@ -1082,6 +1082,15 @@ document.addEventListener("DOMContentLoaded", () => {
 	const itemClearBtn = document.getElementById("itemClearBtn");
 	const pricingLabel = document.getElementById("pricingLabel");
 	const itemsLabel = document.getElementById("itemsLabel");
+	const itemTypeSelect = document.getElementById("itemTypeSelect");
+
+	// Populate Type 1-30
+	for (let i = 1; i <= 30; i++) {
+		const option = document.createElement("option");
+		option.value = i;
+		option.textContent = `Type ${i}`;
+		itemTypeSelect.appendChild(option);
+	}
 
 	let itemTransactionType = "Selling";
 	const itemSuggestionsList = [
@@ -1345,12 +1354,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"low quality pickaxe",
 		"pineapple seeds",
 		"pineapples",
-		"platinum prime ticket of type 7",
-		"platinum prime ticket of type 10",
-		"platinum prime ticket of type 15",
-		"platinum prime ticket of type 20",
-		"platinum prime ticket of type 21",
-		"platinum prime ticket of type 30",
+		"platinum prime ticket",
 		"pool table",
 		"port wine 666",
 		"power booster",
@@ -1360,11 +1364,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"25% power juice",
 		"starter prime ticket",
 		"premium fuel canister",
-		"starter prime ticket of type 7",
-		"starter prime ticket of type 10",
-		"starter prime ticket of type 15",
-		"starter prime ticket of type 20",
-		"starter prime ticket of type 30",
+		"starter prime ticket",
 		"secret ticket fragment",
 		"secret ticket",
 		"Progen container",
@@ -1397,13 +1397,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"solar barrel",
 		"solar panel",
 		"sphere of influence container",
-		"prime ticket of type 3",
-		"prime ticket of type 5",
-		"prime ticket of type 7",
-		"prime ticket of type 10",
-		"prime ticket of type 15",
-		"prime ticket of type 20",
-		"prime ticket of type 30",
+		"prime ticket",
 		"strawberries",
 		"study of the organisation container",
 		"Summer 2023 armoured vest skin",
@@ -1422,9 +1416,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"medium quality suspension",
 		"low quality suspension",
 		"school container",
-		"snow figure of type 1",
-		"snow figure of type 2",
-		"snow figure of type 3",
+		"snow figure",
 		"tactical grand armoured vest skin",
 		"tent",
 		"threads",
@@ -1444,46 +1436,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"treasure map",
 		"unique love container",
 		"unique rims",
-		"unique rims of type 1",
-		"unique rims of type 2",
-		"unique rims of type 3",
-		"unique rims of type 4",
-		"unique rims of type 5",
-		"unique rims of type 6",
-		"unique rims of type 7",
-		"unique rims of type 8",
-		"unique rims of type 9",
-		"unique rims of type 10",
-		"unique rims of type 11",
-		"unique rims of type 12",
-		"unique rims of type 13",
-		"unique rims of type 14",
-		"unique rims of type 15",
-		"unique rims of type 16",
-		"unique rims of type 17",
-		"unique rims of type 18",
-		"unique rims of type 19",
-		"unique rims of type 20",
-		"unique rims of type 21",
-		"unique rims of type 22",
-		"unique rims of type 23",
-		"unique rims of type 24",
-		"unique rims of type 25",
-		"unique rims of type 26",
-		"unique rims of type 27",
-		"unique rims of type 28",
-		"unique rims of type 29",
-		"unique rims of type 30",
-		"unique rims of type 31",
-		"unique rims of type 32",
-		"unique rims of type 33",
-		"unique rims of type 34",
-		"unique rims of type 35",
-		"unique rims of type 36",
-		"unique rims of type 37",
-		"unique rims of type 38",
-		"unique rims of type 39",
-		"unique rims of type 40",
 		"valuable container",
 		"video card",
 		"volcano fireworks",
@@ -1685,12 +1637,14 @@ document.addEventListener("DOMContentLoaded", () => {
 				itemTransactionType === "Buying" ? "Budget" : "Price";
 
 			if (items.length > 1 && respectivelyCheckbox.checked) {
+				const typeText = itemTypeSelect.value ? ` of type ${itemTypeSelect.value}` : "";
 				ad = `${transaction} ${joinWithAnd(
 					items
-				)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
+				)}${typeText}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
 			} else {
 				ad = `${transaction} ${joinWithAnd(items)}`;
 				if (inBulkCheckbox.checked) ad += " in bulk";
+				if (itemTypeSelect.value) ad += ` of type ${itemTypeSelect.value}`;
 				ad += `. ${priceLabel}: `;
 
 				const combinedPriceText = joinWithAnd(
@@ -1748,6 +1702,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		isTradingCheckbox.checked = false;
 		document.getElementById("inBulk").checked = false;
 		document.getElementById("respectively").checked = false;
+		itemTypeSelect.value = "";
 
 		updateFormState();
 
