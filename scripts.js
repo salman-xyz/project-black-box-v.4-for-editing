@@ -1078,19 +1078,50 @@ document.addEventListener("DOMContentLoaded", () => {
 	const inBulkCheckbox = document.getElementById("inBulk");
 	const respectivelyCheckbox = document.getElementById("respectively");
 	const itemOutput = document.getElementById("itemOutput");
-	const itemCopyBtn = document.getElementById("itemCopyBtn");
-	const itemClearBtn = document.getElementById("itemClearBtn");
+	const itemGenerateBtn = document.getElementById("itemGenerateBtn");
+	const itemCopyResetBtn = document.getElementById("itemCopyResetBtn");
 	const pricingLabel = document.getElementById("pricingLabel");
 	const itemsLabel = document.getElementById("itemsLabel");
-	const itemTypeSelect = document.getElementById("itemTypeSelect");
 
-	// Populate Type 1-30
-	for (let i = 1; i <= 30; i++) {
-		const option = document.createElement("option");
-		option.value = i;
-		option.textContent = `Type ${i}`;
-		itemTypeSelect.appendChild(option);
+	// Define type restrictions for specific items
+	const itemTypeRestrictions = {
+		"platinum prime ticket": [7, 10, 15, 20, 21, 30, 60],
+		"prime ticket": [7, 10, 15, 20, 21, 30],
+		"starter prime ticket": [7, 10, 15, 20, 21, 30]
+	};
+
+	// Function to populate type dropdown based on item
+	function populateTypeDropdown(selectElement, itemName = "") {
+		const currentValue = selectElement.value;
+		selectElement.innerHTML = '<option value="">Type</option>';
+
+		const normalizedItemName = itemName.toLowerCase().trim();
+		let typesToShow = [];
+
+		// Check if item has type restrictions
+		if (itemTypeRestrictions[normalizedItemName]) {
+			typesToShow = itemTypeRestrictions[normalizedItemName];
+		} else {
+			// Default: show all types 1-40
+			for (let i = 1; i <= 40; i++) {
+				typesToShow.push(i);
+			}
+		}
+
+		// Populate dropdown with allowed types
+		typesToShow.forEach(typeNum => {
+			const option = document.createElement("option");
+			option.value = typeNum;
+			option.textContent = `Type ${typeNum}`;
+			selectElement.appendChild(option);
+		});
+
+		// Restore previous value if it's still valid
+		if (currentValue && typesToShow.includes(parseInt(currentValue))) {
+			selectElement.value = currentValue;
+		}
 	}
+
 
 	let itemTransactionType = "Selling";
 	const itemSuggestionsList = [
@@ -1343,12 +1374,13 @@ document.addEventListener("DOMContentLoaded", () => {
 		"pet voodoo doll",
 		"pet westie",
 		"pet X-mas husky",
-		"pickaxe (low, medium & high quality)",
 		"platinum prime ticket",
+		"pickaxe",
 		"high quality pickaxe",
 		"medium quality pickaxe",
 		"low quality pickaxe",
 		"pineapple seeds",
+		"sponge",
 		"pineapples",
 		"pool table",
 		"port wine 666",
@@ -1359,7 +1391,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"25% power juice",
 		"starter prime ticket",
 		"premium fuel canister",
-		"starter prime ticket",
 		"secret ticket fragment",
 		"secret ticket",
 		"Progen container",
@@ -1486,6 +1517,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="autocomplete-suggestions hidden"></div>
             </div>
             <input type="text" class="qty-input" placeholder="Qty">
+            <select class="item-type-select" style="width: 120px;">
+                <option value="">Type</option>
+            </select>
             <div class="checkbox-item flex-group">
                 <input type="checkbox" id="plural-${rowId}" class="plural-cb">
                 <label for="plural-${rowId}">Plural (s)</label>
@@ -1498,8 +1532,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		const nameInput = row.querySelector(".item-name");
 		const suggestionsDiv = row.querySelector(".autocomplete-suggestions");
+		const typeSelect = row.querySelector(".item-type-select");
+
 		// CORRECTED: Ensure the item-specific suggestion list is used here.
 		setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
+
+		// Populate type dropdown initially with all types
+		populateTypeDropdown(typeSelect, "");
+
+		// Add event listener to update type dropdown when item name changes
+		nameInput.addEventListener("input", () => {
+			populateTypeDropdown(typeSelect, nameInput.value);
+		});
 
 		if (!isFirst) {
 			row.querySelector(".remove-item-btn").addEventListener(
@@ -1569,7 +1613,6 @@ document.addEventListener("DOMContentLoaded", () => {
 				createPriceRow();
 			}
 		}
-		generateItemAd();
 	}
 
 	function generateItemAd() {
@@ -1593,9 +1636,12 @@ document.addEventListener("DOMContentLoaded", () => {
 					let name = row.querySelector(".item-name").value.trim();
 					const qty = row.querySelector(".qty-input").value.trim();
 					const isPlural = row.querySelector(".plural-cb").checked;
+					const itemType = row.querySelector(".item-type-select")?.value;
+
 					if (!name) return null;
 
 					if (isPlural) name += "s";
+					if (itemType) name += ` of type ${itemType}`;
 
 					if (qty === "1") {
 						const article = "aeiou".includes(name[0].toLowerCase())
@@ -1632,14 +1678,12 @@ document.addEventListener("DOMContentLoaded", () => {
 				itemTransactionType === "Buying" ? "Budget" : "Price";
 
 			if (items.length > 1 && respectivelyCheckbox.checked) {
-				const typeText = itemTypeSelect.value ? ` of type ${itemTypeSelect.value}` : "";
 				ad = `${transaction} ${joinWithAnd(
 					items
-				)}${typeText}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
+				)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
 			} else {
 				ad = `${transaction} ${joinWithAnd(items)}`;
 				if (inBulkCheckbox.checked) ad += " in bulk";
-				if (itemTypeSelect.value) ad += ` of type ${itemTypeSelect.value}`;
 				ad += `. ${priceLabel}: `;
 
 				const combinedPriceText = joinWithAnd(
@@ -1679,10 +1723,14 @@ document.addEventListener("DOMContentLoaded", () => {
 			updateFormState();
 		}
 	});
-	itemCopyBtn.addEventListener("click", () =>
-		copyToClipboard(itemOutput.textContent, itemCopyBtn)
-	);
-	itemClearBtn.addEventListener("click", () => {
+	itemGenerateBtn.addEventListener("click", generateItemAd);
+
+	itemCopyResetBtn.addEventListener("click", () => {
+		if (itemOutput.textContent) {
+			copyToClipboard(itemOutput.textContent, itemCopyResetBtn);
+		}
+
+		// Reset functionality
 		itemsContainer.innerHTML = "";
 		createItemRow(true);
 
@@ -1697,7 +1745,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		isTradingCheckbox.checked = false;
 		document.getElementById("inBulk").checked = false;
 		document.getElementById("respectively").checked = false;
-		itemTypeSelect.value = "";
 
 		updateFormState();
 
@@ -1707,7 +1754,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	document
 		.getElementById("items-ads-page")
-		.addEventListener("input", generateItemAd);
+		.addEventListener("input", () => {
+			// Auto-generation is now manual via Generate button
+		});
 	createItemRow(true);
 	updateFormState();
 

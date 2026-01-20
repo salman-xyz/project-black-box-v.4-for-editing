@@ -288,13 +288,6 @@
                                     class="fas fa-plus"></i> Add Item</button>
                         </div>
                     </div>
-                    <!-- Type -->
-                    <div class="input-group">
-                        <label for="itemTypeSelect">Type</label>
-                        <select id="itemTypeSelect" style="width: 50%;">
-                            <option value="">None</option>
-                        </select>
-                    </div>
                     <!-- Pricing -->
                     <div class="input-group">
                         <label id="pricingLabel">Pricing</label>
@@ -315,8 +308,10 @@
                     </div>
                     <!-- Actions -->
                     <div class="action-buttons">
-                        <button type="button" id="itemCopyBtn" class="action-btn btn-copy">Copy</button>
-                        <button type="button" id="itemClearBtn" class="action-btn btn-clear">Reset</button>
+                        <button type="button" id="itemGenerateBtn" class="action-btn btn-generate"
+                            style="background-color: var(--accent-color); color: white;">Generate</button>
+                        <button type="button" id="itemCopyResetBtn" class="action-btn btn-copy"
+                            style="background-color: #28a745; color: white;">Copy</button>
                     </div>
                 </div>
             </div>
@@ -353,7 +348,7 @@
                     <div class="action-buttons" style="justify-content: center;">
                         <button type="button" id="add-clothing-item-btn" class="action-btn"
                             style="background-color: var(--accent-color); color: white; flex: 0.5;"><i
-                                class="fas fa-plus"></i> Add Item</button>
+                                class="fas fa-plus"></i>Add Item</button>
                     </div>
 
                     <div class="input-group">
