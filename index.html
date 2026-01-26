@@ -42,7 +42,9 @@
             <a href="#business" class="nav-link" data-page="business-ads-page">Business Ads</a>
             <a href="#work" class="nav-link" data-page="work-ads-page">Work Ads</a>
             <a href="#dating" class="nav-link" data-page="dating-ads-page">Dating Ads</a>
-            <a href="#contact" class="nav-link" data-page="contact-page">Contact</a>
+            <a href="#admin" class="nav-link" data-page="admin-page" id="adminNavLink">Admin</a>
+            <a href="#admin" class="nav-link" data-page="admin-page" id="adminNavLink">Admin</a>
+            <a href="#" class="nav-link" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
             <div class="theme-toggle" aria-label="Theme toggle">
                 <button id="themeToggle" class="theme-btn" title="Toggle Dark/Light Mode">
                     <i class="fas fa-moon" id="themeIcon"></i>
@@ -523,261 +525,108 @@
                 </div>
             </div>
 
-            <!-- PAGE: Contact -->
-            <div class="container page-content hidden" id="contact-page">
+
+
+            <!-- PAGE: Admin -->
+            <div class="container page-content hidden" id="admin-page">
                 <div class="header">
-                    <h1><i class="fas fa-envelope"></i> Contact & Support</h1>
-                    <p class="subtitle">Get help, report bugs, or share your feedback</p>
+                    <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+                    <p class="subtitle">Manage user access and credentials</p>
                 </div>
                 <div class="form-section">
-                    <!-- Developer Info -->
-                    <div class="developer-card">
-                        <div class="developer-avatar">
-                            <i class="fas fa-code"></i>
-                        </div>
-                        <div class="developer-info">
-                            <h3>Lord Mashle</h3>
-                            <p class="developer-title">Lead Developer</p>
-                            <p class="developer-bio">Creator of Grand RP Ads Generator Suite</p>
-                        </div>
-                    </div>
-
-                    <!-- Contact Methods -->
-                    <div class="contact-methods">
-                        <h2><i class="fas fa-paper-plane"></i> Get In Touch</h2>
-                        <div class="contact-grid">
-                            <div class="contact-card discord-card">
-                                <div class="contact-icon">
-                                    <i class="fab fa-discord"></i>
-                                </div>
-                                <h3>Discord</h3>
-                                <p>For quick support and live chat</p>
-                                <a href="https://discord.com/users/1199695670223843352" target="_blank"
-                                    class="contact-btn discord-btn">
-                                    <i class="fab fa-discord"></i> Chat on Discord
-                                </a>
-                            </div>
-
-                            <div class="contact-card bug-card">
-                                <div class="contact-icon">
-                                    <i class="fas fa-bug"></i>
-                                </div>
-                                <h3>Report Bugs</h3>
-                                <p>Found an issue? Help us improve!</p>
-                                <button class="contact-btn bug-btn" onclick="openBugReport()">
-                                    <i class="fas fa-bug"></i> Report Bug
-                                </button>
-                            </div>
-
-                            <div class="contact-card feedback-card">
-                                <div class="contact-icon">
-                                    <i class="fas fa-lightbulb"></i>
-                                </div>
-                                <h3>Feedback</h3>
-                                <p>Share your ideas and suggestions</p>
-                                <button class="contact-btn feedback-btn" onclick="openFeedback()">
-                                    <i class="fas fa-comment"></i> Give Feedback
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bug Report Form (Hidden by default) -->
-                    <div class="feedback-form hidden" id="bugReportForm">
-                        <h3><i class="fas fa-bug"></i> Bug Report</h3>
+                    <div class="admin-card">
+                        <h3><i class="fas fa-key"></i> Change User Credentials</h3>
                         <div class="input-group">
-                            <label for="bugSection">Which section?</label>
-                            <select id="bugSection">
-                                <option value="">Select section...</option>
-                                <option value="Car Ads">Car Ads</option>
-                                <option value="House Ads">House Ads</option>
-                                <option value="Items Ads">Items Ads</option>
-                                <option value="Clothing Ads">Clothing Ads</option>
-                                <option value="Business Ads">Business Ads</option>
-                                <option value="Work Ads">Work Ads</option>
-                                <option value="Dating Ads">Dating Ads</option>
-                                <option value="General">General</option>
-                            </select>
+                            <label for="newUsername">New Username</label>
+                            <input type="text" id="newUsername" placeholder="Enter new username">
                         </div>
                         <div class="input-group">
-                            <label for="bugDescription">Describe the bug</label>
-                            <textarea id="bugDescription" rows="4"
-                                placeholder="Please describe what happened, what you expected to happen, and steps to reproduce the issue..."></textarea>
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password">
                         </div>
                         <div class="action-buttons">
-                            <button type="button" class="action-btn btn-generate" onclick="generateBugReport()">Generate
-                                Report</button>
-                            <button type="button" class="action-btn btn-clear" onclick="closeForms()">Cancel</button>
-                        </div>
-                        <div class="input-group">
-                            <label>Generated Report (Copy & send via Discord)</label>
-                            <div id="bugReportOutput" class="output-area" readonly></div>
-                        </div>
-                        <div class="action-buttons" style="margin-top: 10px;">
-                            <button type="button" id="copyBugReport" class="action-btn btn-copy" disabled>Copy
-                                Report</button>
+                            <button type="button" id="updateUserBtn" class="action-btn btn-generate">Update
+                                User</button>
                         </div>
                     </div>
 
-                    <!-- Feedback Form (Hidden by default) -->
-                    <div class="feedback-form hidden" id="feedbackForm">
-                        <h3><i class="fas fa-lightbulb"></i> Feedback & Suggestions</h3>
+                    <div class="admin-card">
+                        <h3><i class="fas fa-user-gear"></i> Change Admin Credentials</h3>
                         <div class="input-group">
-                            <label for="feedbackType">Type of feedback</label>
-                            <select id="feedbackType">
-                                <option value="">Select type...</option>
-                                <option value="Feature Request">Feature Request</option>
-                                <option value="Improvement">Improvement Suggestion</option>
-                                <option value="General Feedback">General Feedback</option>
-                                <option value="Compliment">Compliment</option>
-                            </select>
+                            <label for="newAdminUsername">New Admin ID</label>
+                            <input type="text" id="newAdminUsername" placeholder="Enter new admin ID">
                         </div>
                         <div class="input-group">
-                            <label for="feedbackDescription">Your feedback</label>
-                            <textarea id="feedbackDescription" rows="4"
-                                placeholder="Share your thoughts, ideas, or suggestions..."></textarea>
+                            <label for="newAdminPassword">New Admin Key</label>
+                            <input type="password" id="newAdminPassword" placeholder="Enter new admin key">
                         </div>
                         <div class="action-buttons">
-                            <button type="button" class="action-btn btn-generate" onclick="generateFeedback()">Generate
-                                Message</button>
-                            <button type="button" class="action-btn btn-clear" onclick="closeForms()">Cancel</button>
-                        </div>
-                        <div class="input-group">
-                            <label>Generated Message (Copy & send via Discord)</label>
-                            <div id="feedbackOutput" class="output-area" readonly></div>
-                        </div>
-                        <div class="action-buttons" style="margin-top: 10px;">
-                            <button type="button" id="copyFeedback" class="action-btn btn-copy" disabled>Copy
-                                Message</button>
-                        </div>
-                    </div>
-
-                    <!-- FAQ Section -->
-                    <div class="faq-section">
-                        <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
-                        <div class="faq-grid">
-                            <div class="faq-item">
-                                <h4>How do I reset a form?</h4>
-                                <p>Car Ads and House Ads automatically reset when you click "Copy". Items Ads has a
-                                    "Clear Form" button.</p>
-                            </div>
-                            <div class="faq-item">
-                                <h4>Can I suggest new features?</h4>
-                                <p>Absolutely! Use the feedback form above or contact us on Discord with your ideas.</p>
-                            </div>
-                            <div class="faq-item">
-                                <h4>Are there any usage limits?</h4>
-                                <p>No limits! Generate as many ads as you need, completely free.</p>
-                            </div>
-                            <div class="faq-item">
-                                <h4>Is my data saved?</h4>
-                                <p>No data is saved or transmitted. Everything works locally in your browser.</p>
-                            </div>
+                            <button type="button" id="updateAdminBtn" class="action-btn btn-generate"
+                                style="background: var(--danger-color);">Update Admin</button>
                         </div>
                     </div>
                 </div>
             </div>
-
-
-            <!-- Eye-Catching Footer -->
-            <footer class="main-footer no-inspect">
-                <div class="footer-content">
-                    <div class="footer-section developer-section">
-                        <div class="developer-brand">
-                            <div class="developer-logo">
-                                <i class="fas fa-crown"></i>
-                            </div>
-                            <div class="developer-details">
-                                <h3>Lord Mashle</h3>
-                                <p class="dev-title">Lead Developer & Creator</p>
-                                <div class="social-links">
-                                    <a href="https://discord.com/users/1199695670223843352" target="_blank"
-                                        class="social-btn discord-social">
-                                        <i class="fab fa-discord"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="dev-quote">"Crafted with passion for the Grand RP community"</p>
-                    </div>
-
-                    <div class="footer-section rights-section">
-                        <div class="app-branding">
-                            <h2>Grand RP Ads Generator Suite</h2>
-                            <p class="version">Version 2.0 • Enhanced Edition</p>
-                        </div>
-
-                        <div class="rights-info">
-                            <div class="copyright-line">
-                                <i class="fas fa-copyright"></i>
-                                <span>2025 Grand RP Ads Generator Suite. All rights reserved.</span>
-                            </div>
-
-                            <div class="protection-badges">
-                                <div class="protection-badge">
-                                    <i class="fas fa-shield-alt"></i>
-                                    <span>Protected Content</span>
-                                </div>
-                                <div class="protection-badge">
-                                    <i class="fas fa-lock"></i>
-                                    <span>Secure Code</span>
-                                </div>
-                                <div class="protection-badge">
-                                    <i class="fas fa-ban"></i>
-                                    <span>No Copying</span>
-                                </div>
-                            </div>
-
-                            <div class="legal-text">
-                                <p>This software is protected by copyright law and international treaties. Unauthorized
-                                    reproduction, distribution, reverse engineering, or modification of this software,
-                                    or any portion of it, may result in severe civil and criminal penalties and will be
-                                    prosecuted to the fullest extent under the law.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="footer-section stats-section">
-                        <div class="app-stats">
-                            <div class="stat-item">
-                                <div class="stat-number">7</div>
-                                <div class="stat-label">Ad Generators</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number">100%</div>
-                                <div class="stat-label">Free to Use</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number">∞</div>
-                                <div class="stat-label">Unlimited Ads</div>
-                            </div>
-                        </div>
-
-                        <div class="footer-features">
-                            <h4>Features</h4>
-                            <ul>
-                                <li><i class="fas fa-check"></i> Auto-Complete Suggestions</li>
-                                <li><i class="fas fa-check"></i> Dark/Light Theme</li>
-                                <li><i class="fas fa-check"></i> Mobile Responsive</li>
-                                <li><i class="fas fa-check"></i> Auto-Reset on Copy</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="footer-bottom">
-                    <div class="footer-gradient"></div>
-                    <div class="footer-bottom-content">
-                        <p class="made-with-love">
-                            <i class="fas fa-heart pulse"></i>
-                            Made with passion for Grand RP community
-                            <i class="fas fa-heart pulse"></i>
-                        </p>
-                        <p class="build-info">Build: 2025.01.29 | Enhanced Security Edition</p>
-                    </div>
-                </div>
-            </footer>
         </main>
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <!-- User Login Card -->
+        <div class="login-card" id="userLoginCard">
+            <div class="login-header">
+                <i class="fas fa-shield-halved login-logo"></i>
+                <h2>User Login</h2>
+                <p>Welcome back! User login required</p>
+            </div>
+            <div class="login-form">
+                <div class="input-group">
+                    <label for="loginUser"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label for="loginPass"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+                </div>
+                <button type="button" id="loginBtn" class="login-btn">Login</button>
+                <div id="loginError" class="login-error hidden">Invalid username or password</div>
+                <div class="switch-auth">
+                    <p>Are you an administrator? <button type="button" class="link-btn" id="switchToAdmin">Admin
+                            Login</button></p>
+                </div>
+            </div>
+            <div class="login-footer">
+                <p>© 2025 Grand RP Ads Generator Suite</p>
+            </div>
+        </div>
+
+        <!-- Admin Login Card -->
+        <div class="login-card hidden" id="adminLoginCard">
+            <div class="login-header">
+                <i class="fas fa-user-shield login-logo" style="color: var(--danger-color);"></i>
+                <h2>Admin Login</h2>
+                <p>Restricted access for administrators only</p>
+            </div>
+            <div class="login-form">
+                <div class="input-group">
+                    <label for="adminUser"><i class="fas fa-user-tie"></i> Admin ID</label>
+                    <input type="text" id="adminUser" placeholder="Admin ID">
+                </div>
+                <div class="input-group">
+                    <label for="adminPass"><i class="fas fa-key"></i> Key</label>
+                    <input type="password" id="adminPass" placeholder="Admin Key">
+                </div>
+                <button type="button" id="adminLoginBtn" class="login-btn"
+                    style="background: var(--danger-color);">Authenticate</button>
+                <div id="adminLoginError" class="login-error hidden">Access Denied: Invalid Admin Credentials</div>
+                <div class="switch-auth">
+                    <p>Standard user? <button type="button" class="link-btn" id="switchToUser">User Login</button></p>
+                </div>
+            </div>
+            <div class="login-footer">
+                <p>© 2025 Grand RP Ads Generator Suite</p>
+            </div>
+        </div>
     </div>
 
     <script src="scripts.js"></script>
