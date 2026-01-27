@@ -1,78 +1,34 @@
 document.addEventListener("DOMContentLoaded", () => {
-	// --- AUTHENTICATION & ADMIN SYSTEM ---
+	// --- AUTHENTICATION SYSTEM ---
 	const loginOverlay = document.getElementById("loginOverlay");
 	const userLoginCard = document.getElementById("userLoginCard");
-	const adminLoginCard = document.getElementById("adminLoginCard");
-
 	const loginUser = document.getElementById("loginUser");
 	const loginPass = document.getElementById("loginPass");
 	const loginBtn = document.getElementById("loginBtn");
 	const loginError = document.getElementById("loginError");
-
-	const adminUser = document.getElementById("adminUser");
-	const adminPass = document.getElementById("adminPass");
-	const adminLoginBtn = document.getElementById("adminLoginBtn");
-	const adminLoginError = document.getElementById("adminLoginError");
-
-	const switchToAdmin = document.getElementById("switchToAdmin");
-	const switchToUser = document.getElementById("switchToUser");
-
-	const adminNavLink = document.getElementById("adminNavLink");
-	const newUsername = document.getElementById("newUsername");
-	const newPassword = document.getElementById("newPassword");
-	const updateUserBtn = document.getElementById("updateUserBtn");
-
-	const newAdminUsername = document.getElementById("newAdminUsername");
-	const newAdminPassword = document.getElementById("newAdminPassword");
-	const updateAdminBtn = document.getElementById("updateAdminBtn");
 	const logoutBtn = document.getElementById("logoutBtn");
 
-	const DEFAULT_USER = { username: "user", password: "123" };
-	const DEFAULT_ADMIN = { username: "admin", password: "admin123" };
+	const USER_CREDENTIALS = { username: "sks125", password: "15567" };
 
 	function initAuth() {
-		if (!localStorage.getItem("userData")) {
-			localStorage.setItem("userData", JSON.stringify(DEFAULT_USER));
-		}
-		if (!localStorage.getItem("adminData")) {
-			localStorage.setItem("adminData", JSON.stringify(DEFAULT_ADMIN));
-		}
-
 		const session = sessionStorage.getItem("isLoggedIn");
-		const isAdmin = sessionStorage.getItem("isAdmin");
-
-		if (session) {
+		if (session === "true") {
 			hideLogin();
-			if (isAdmin === "true") {
-				adminNavLink.classList.remove("hidden");
-			} else {
-				adminNavLink.classList.add("hidden");
-			}
 		} else {
 			showLogin();
 		}
 
+		// Enforce login on hash change or navigation
 		window.addEventListener("hashchange", () => {
-			const currentIsAdmin = sessionStorage.getItem("isAdmin") === "true";
-			if (!sessionStorage.getItem("isLoggedIn")) {
+			if (sessionStorage.getItem("isLoggedIn") !== "true") {
 				showLogin();
-			} else if (window.location.hash === "#admin" && !currentIsAdmin) {
-				// Prevent users from manually entering #admin in the URL
-				switchPage("car-ads-page");
-				showNotification("Restricted Access!", "error");
 			}
 		});
 
+		// Periodically check session to ensure overlay hasn't been tampered with
 		setInterval(() => {
-			if (!sessionStorage.getItem("isLoggedIn") && loginOverlay.classList.contains("hidden")) {
+			if (sessionStorage.getItem("isLoggedIn") !== "true" && loginOverlay.classList.contains("hidden")) {
 				showLogin();
-			}
-			// Reinforce nav link visibility
-			const currentIsAdmin = sessionStorage.getItem("isAdmin") === "true";
-			if (currentIsAdmin) {
-				adminNavLink.classList.remove("hidden");
-			} else {
-				adminNavLink.classList.add("hidden");
 			}
 		}, 2000);
 	}
@@ -80,98 +36,36 @@ document.addEventListener("DOMContentLoaded", () => {
 	function showLogin() {
 		loginOverlay.classList.remove("hidden");
 		userLoginCard.classList.remove("hidden");
-		adminLoginCard.classList.add("hidden");
-		adminNavLink.classList.add("hidden");
 	}
 
 	function hideLogin() {
 		loginOverlay.classList.add("hidden");
 	}
 
-	function handleUserLogin() {
+	function handleLogin() {
 		const u = loginUser.value.trim();
 		const p = loginPass.value.trim();
-		const userData = JSON.parse(localStorage.getItem("userData"));
 
-		if (u === userData.username && p === userData.password) {
+		if (u === USER_CREDENTIALS.username && p === USER_CREDENTIALS.password) {
 			sessionStorage.setItem("isLoggedIn", "true");
-			sessionStorage.setItem("isAdmin", "false");
 			hideLogin();
-			adminNavLink.classList.add("hidden");
-			showNotification("Welcome back, " + u);
+			showNotification("Access Granted. Welcome!");
 		} else {
 			loginError.classList.remove("hidden");
 			setTimeout(() => loginError.classList.add("hidden"), 3000);
 		}
 	}
 
-	function handleAdminLogin() {
-		const u = adminUser.value.trim();
-		const p = adminPass.value.trim();
-		const adminData = JSON.parse(localStorage.getItem("adminData"));
-
-		if (u === adminData.username && p === adminData.password) {
-			sessionStorage.setItem("isLoggedIn", "true");
-			sessionStorage.setItem("isAdmin", "true");
-			hideLogin();
-			adminNavLink.classList.remove("hidden");
-			showNotification("Logged in as Administrator");
-		} else {
-			adminLoginError.classList.remove("hidden");
-			setTimeout(() => adminLoginError.classList.add("hidden"), 3000);
-		}
-	}
-
 	function handleLogout() {
-		sessionStorage.clear();
+		sessionStorage.removeItem("isLoggedIn");
 		location.reload();
 	}
 
-	switchToAdmin.addEventListener("click", () => {
-		userLoginCard.classList.add("hidden");
-		adminLoginCard.classList.remove("hidden");
-	});
-
-	switchToUser.addEventListener("click", () => {
-		adminLoginCard.classList.add("hidden");
-		userLoginCard.classList.remove("hidden");
-	});
-
-	loginBtn.addEventListener("click", handleUserLogin);
-	loginPass.addEventListener("keypress", (e) => { if (e.key === "Enter") handleUserLogin(); });
-
-	adminLoginBtn.addEventListener("click", handleAdminLogin);
-	adminPass.addEventListener("keypress", (e) => { if (e.key === "Enter") handleAdminLogin(); });
-
+	loginBtn.addEventListener("click", handleLogin);
+	loginPass.addEventListener("keypress", (e) => { if (e.key === "Enter") handleLogin(); });
 	logoutBtn.addEventListener("click", (e) => {
 		e.preventDefault();
 		handleLogout();
-	});
-
-	updateUserBtn.addEventListener("click", () => {
-		const nu = newUsername.value.trim();
-		const np = newPassword.value.trim();
-		if (!nu || !np) {
-			showNotification("Username and password cannot be empty!", "error");
-			return;
-		}
-		localStorage.setItem("userData", JSON.stringify({ username: nu, password: np }));
-		showNotification("User credentials updated successfully!");
-		newUsername.value = "";
-		newPassword.value = "";
-	});
-
-	updateAdminBtn.addEventListener("click", () => {
-		const nu = newAdminUsername.value.trim();
-		const np = newAdminPassword.value.trim();
-		if (!nu || !np) {
-			showNotification("Admin ID and Key cannot be empty!", "error");
-			return;
-		}
-		localStorage.setItem("adminData", JSON.stringify({ username: nu, password: np }));
-		showNotification("Admin credentials updated successfully!");
-		newAdminUsername.value = "";
-		newAdminPassword.value = "";
 	});
 
 	initAuth();
