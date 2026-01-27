@@ -11,6 +11,18 @@ document.addEventListener("DOMContentLoaded", () => {
 	const USER_CREDENTIALS = { username: "sks125", password: "15567" };
 
 	function initAuth() {
+		const lockoutUntil = localStorage.getItem("lockoutUntil");
+		if (lockoutUntil && Date.now() < parseInt(lockoutUntil)) {
+			lockSystem(parseInt(lockoutUntil) - Date.now());
+			return;
+		}
+
+		const attempts = parseInt(sessionStorage.getItem("failedLoginAttempts") || "0");
+		if (attempts >= 5) {
+			handleThresholdReached();
+			return;
+		}
+
 		const session = sessionStorage.getItem("isLoggedIn");
 		if (session === "true") {
 			hideLogin();
@@ -48,16 +60,109 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		if (u === USER_CREDENTIALS.username && p === USER_CREDENTIALS.password) {
 			sessionStorage.setItem("isLoggedIn", "true");
+			sessionStorage.removeItem("failedLoginAttempts");
 			hideLogin();
 			showNotification("Access Granted. Welcome!");
 		} else {
+			let attempts = parseInt(sessionStorage.getItem("failedLoginAttempts") || "0");
+			attempts++;
+			sessionStorage.setItem("failedLoginAttempts", attempts);
+
+			loginError.textContent = `Invalid credentials. Attempt ${attempts}/5`;
 			loginError.classList.remove("hidden");
 			setTimeout(() => loginError.classList.add("hidden"), 3000);
+
+			if (attempts >= 5) {
+				handleThresholdReached();
+			}
 		}
+	}
+
+	function handleThresholdReached() {
+		sessionStorage.removeItem("failedLoginAttempts");
+		const lockoutDuration = 30 * 60 * 1000; // 30 minutes
+		const lockoutUntil = Date.now() + lockoutDuration;
+		localStorage.setItem("lockoutUntil", lockoutUntil);
+		lockSystem(lockoutDuration);
+	}
+
+	function lockSystem(durationMs) {
+		// Remove existing overlay if any
+		const existing = document.getElementById("lockdownOverlay");
+		if (existing) existing.remove();
+
+		const lockdownOverlay = document.createElement("div");
+		lockdownOverlay.id = "lockdownOverlay";
+		lockdownOverlay.style.cssText = `
+			position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+			background: radial-gradient(circle, #1a1a1a 0%, #000000 100%);
+			z-index: 10000; display: flex; flex-direction: column;
+			align-items: center; justify-content: center; color: #ff4d4d;
+			font-family: 'Segoe UI', Roboto, sans-serif; text-align: center;
+			padding: 40px;
+		`;
+
+		lockdownOverlay.innerHTML = `
+			<div style="padding: 40px; background: rgba(255, 255, 255, 0.05); border: 2px solid #ff4d4d; border-radius: 20px; box-shadow: 0 0 50px rgba(255, 77, 77, 0.2); backdrop-filter: blur(10px); max-width: 500px;">
+				<i class="fas fa-clock" style="font-size: 80px; margin-bottom: 25px; filter: drop-shadow(0 0 15px #ff4d4d);"></i>
+				<h1 style="font-size: 36px; font-weight: 800; margin: 0 0 15px 0; text-transform: uppercase; letter-spacing: 5px;">System Locked</h1>
+				<p style="font-size: 18px; color: #ffffff; margin-bottom: 20px;">Multiple failed login attempts detected. Access has been restricted for 30 minutes.</p>
+				
+				<div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255, 77, 77, 0.3);">
+					<p style="font-size: 14px; color: #888888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 2px;">Time Remaining</p>
+					<div id="countdownTimer" style="font-size: 48px; font-weight: 700; font-family: monospace; color: #ff4d4d;">30:00</div>
+				</div>
+
+				<p style="font-size: 14px; color: #ff4d4d; animation: pulse 1.5s infinite;">Security enforcement active. Tab closure pending.</p>
+			</div>
+			<style>
+				@keyframes pulse {
+					0% { opacity: 1; }
+					50% { opacity: 0.5; }
+					100% { opacity: 1; }
+				}
+				body { overflow: hidden !important; }
+			</style>
+		`;
+		document.body.appendChild(lockdownOverlay);
+
+		const timerDisplay = document.getElementById("countdownTimer");
+		let remainingMs = durationMs;
+
+		const updateTimer = () => {
+			if (remainingMs <= 0) {
+				clearInterval(timerInterval);
+				localStorage.removeItem("lockoutUntil");
+				sessionStorage.removeItem("failedLoginAttempts");
+				location.reload();
+				return;
+			}
+
+			const minutes = Math.floor(remainingMs / 60000);
+			const seconds = Math.floor((remainingMs % 60000) / 1000);
+			timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+			remainingMs -= 1000;
+		};
+
+		updateTimer();
+		const timerInterval = setInterval(updateTimer, 1000);
+
+		// Tab closure attempt after initial delay
+		setTimeout(() => {
+			if (remainingMs > 60000) { // Only try to close if more than 1 min remains
+				window.close();
+				setTimeout(() => {
+					if (window.location.href !== "about:blank") {
+						window.location.href = "about:blank";
+					}
+				}, 5000);
+			}
+		}, 10000);
 	}
 
 	function handleLogout() {
 		sessionStorage.removeItem("isLoggedIn");
+		sessionStorage.removeItem("failedLoginAttempts");
 		location.reload();
 	}
 
