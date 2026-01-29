@@ -1169,44 +1169,36 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 		ad += propertyString;
 
-		const physicalFeatures = [];
-		let hasFeatures = false;
+		const allFeatures = [];
 
-		// Collect all physical features first
+		// Collect features in the specified serial order: 
+		// Garden -> Garage Space -> Warehouse Space -> Custom Interior -> Insurance -> Helipad -> Tennis Court -> Long Driveway -> Swimming Pool -> View
 		const gardenCheckbox = document.getElementById("f_garden");
-		if (gardenCheckbox && gardenCheckbox.checked) {
-			physicalFeatures.push(gardenCheckbox.dataset.text);
-		}
+		if (gardenCheckbox && gardenCheckbox.checked) allFeatures.push(gardenCheckbox.dataset.text);
+
 		const garageSpace = garageSpaceSelect.value;
-		if (garageSpace) physicalFeatures.push(garageSpace);
+		if (garageSpace) allFeatures.push(garageSpace);
 
 		const warehouseSpace = warehouseSpaceSelect.value;
-		if (warehouseSpace) physicalFeatures.push(warehouseSpace);
+		if (warehouseSpace) allFeatures.push(warehouseSpace);
 
-		otherFeatureCheckboxes.forEach((cb) => {
-			if (cb.checked && cb.id !== "f_garden") {
-				physicalFeatures.push(cb.dataset.text);
-			}
+		const featureIds = ["f_custom", "f_insurance", "f_helipad", "f_tennis", "f_driveway", "f_pool"];
+		featureIds.forEach(id => {
+			const cb = document.getElementById(id);
+			if (cb && cb.checked) allFeatures.push(cb.dataset.text);
 		});
 
-		// Join the physical features together
-		if (physicalFeatures.length > 0) {
-			hasFeatures = true;
-			ad += " with ";
-			if (physicalFeatures.length === 1) {
-				ad += physicalFeatures[0];
-			} else {
-				const lastFeature = physicalFeatures.pop();
-				ad += `${physicalFeatures.join(", ")} and ${lastFeature}`;
-			}
-		}
-
 		const view = propertyViewSelect.value;
-		if (view) {
-			if (hasFeatures) {
-				ad += ` and ${view}`;
+		if (view) allFeatures.push(view);
+
+		// Join all features with commas and "and" only before the final item
+		if (allFeatures.length > 0) {
+			ad += " with ";
+			if (allFeatures.length === 1) {
+				ad += allFeatures[0];
 			} else {
-				ad += ` with ${view}`;
+				const lastFeature = allFeatures.pop();
+				ad += `${allFeatures.join(", ")} and ${lastFeature}`;
 			}
 		}
 
