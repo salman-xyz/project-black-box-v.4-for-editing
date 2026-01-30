@@ -1420,6 +1420,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"container for racers 1",
 		"container for racers 2",
 		"container for racers 3",
+		"container for women",
 		"container for women 1",
 		"container for women 2",
 		"container with wheels 1",
