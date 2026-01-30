@@ -1296,7 +1296,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	const itemTypeRestrictions = {
 		"platinum prime ticket": [7, 10, 15, 20, 21, 30],
 		"prime ticket": [7, 10, 15, 20, 21, 30],
-		"starter prime ticket": [7, 10, 15, 20, 21, 30]
+		"starter prime ticket": [7, 10, 15, 20, 21, 30],
+		"spatial sound track": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 	};
 
 	// Function to populate type dropdown based on item
