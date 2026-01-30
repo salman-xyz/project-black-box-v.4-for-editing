@@ -1712,7 +1712,8 @@ document.addEventListener("DOMContentLoaded", () => {
 		"biospark",
 		"spatial sound track",
 		"premium quality fishing rod",
-		"max quality fishing rod"
+		"max quality fishing rod",
+		"container for racers",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -1855,7 +1856,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 					if (!name) return null;
 
-					if (isPlural) name += "s";
+					if (isPlural) {
+						if (name.includes("container")) {
+							name = name.replace("container", "containers");
+						} else {
+							name += "s";
+						}
+					}
 					if (itemType) name += ` of type ${itemType}`;
 
 					if (qty === "1") {
