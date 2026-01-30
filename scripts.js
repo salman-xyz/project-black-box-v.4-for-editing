@@ -1708,6 +1708,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Christmas gift",
 		"opened gift paper",
 		"Christmas market stall",
+		"biospark",
+		"spatial sound track",
+		"premium quality fishing rod",
+		"max quality fishing rod"
 	];
 
 	function createItemRow(isFirst = false) {
@@ -3052,6 +3056,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Looking for a girlfriend.",
 		"Looking for a boyfriend.",
 		"Looking for a date.",
+		"Looking to arm wrestle."
 	];
 
 	function populateDatingOptions(filter = "") {
