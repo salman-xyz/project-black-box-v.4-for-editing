@@ -1715,6 +1715,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		"premium quality fishing rod",
 		"max quality fishing rod",
 		"container for racers",
+		"megalodon",
+		"ray",
+		"orca",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -2442,6 +2445,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"womens denim heeled boots",
 		"snowman on the shoulder accessory",
 		"gingerbread house backpack skin",
+		"LW new sample branded neon set",
+		"LW crossbody bag skin",
+		"LUV Moscnino spiky heart backpack skin",
+
 	];
 	const colors = [
 		"Red",
