@@ -2448,9 +2448,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		"LW new sample branded neon set",
 		"LW crossbody bag skin",
 		"LUV Moscnino spiky heart backpack skin",
-		"cyberpunk greatsword accessory"
-		"custom jeans"
-		"large LV crossbody bag skin"
+		"cyberpunk greatsword accessory",
+		"custom jeans",
+		"large LV crossbody bag skin",
 		"HaHaHa set crossbody bag skin"
 
 
@@ -3077,8 +3077,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Looking for a girlfriend.",
 		"Looking for a boyfriend.",
 		"Looking for a date.",
-		"Looking to arm wrestle."
-		"Looking to play poker. Bet: Negotiable."
+		"Looking to arm wrestle.",
+		"Looking to play poker. Bet: Negotiable.",
+		"demo"
+
 	];
 
 	function populateDatingOptions(filter = "") {
