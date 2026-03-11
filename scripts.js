@@ -2449,6 +2449,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"LW crossbody bag skin",
 		"LUV Moscnino spiky heart backpack skin",
 		"cyberpunk greatsword accessory"
+		"custom jeans"
+		"large LV crossbody bag skin"
+		"HaHaHa set crossbody bag skin"
+
 
 	];
 	const colors = [
@@ -3074,6 +3078,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Looking for a boyfriend.",
 		"Looking for a date.",
 		"Looking to arm wrestle."
+		"Looking to play poker. Bet: Negotiable."
 	];
 
 	function populateDatingOptions(filter = "") {
