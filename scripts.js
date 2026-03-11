@@ -2448,6 +2448,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"LW new sample branded neon set",
 		"LW crossbody bag skin",
 		"LUV Moscnino spiky heart backpack skin",
+		"cyberpunk greatsword accessory"
 
 	];
 	const colors = [
