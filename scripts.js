@@ -3078,8 +3078,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Looking for a boyfriend.",
 		"Looking for a date.",
 		"Looking to arm wrestle.",
-		"Looking to play poker. Bet: Negotiable.",
-		"demo"
+		"Looking to play poker. Bet: Negotiable."
 
 	];
 
