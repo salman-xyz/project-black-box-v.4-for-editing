@@ -2452,7 +2452,8 @@ document.addEventListener("DOMContentLoaded", () => {
 		"cyberpunk greatsword accessory",
 		"custom jeans",
 		"large LV crossbody bag skin",
-		"HaHaHa set crossbody bag skin"
+		"HaHaHa set crossbody bag skin",
+		"LW new sample branded neon pants",
 
 
 	];
