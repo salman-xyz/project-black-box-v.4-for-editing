@@ -1106,13 +1106,14 @@ document.addEventListener("DOMContentLoaded", () => {
 		"near airport",
 		"near mall",
 		"near Stock Exchange",
-		"near Residential complex",
+		"near residential complex",
 		"near Auto Salon",
 		"near Fight Club",
 		"near Hospital",
 		"near Sandy Hospital",
 		"near Diamond Bar",
 		"near LifeInvader",
+		"near Hospital"
 	];
 	setupAutocomplete(locationInput, locationSuggestions, locations);
 
