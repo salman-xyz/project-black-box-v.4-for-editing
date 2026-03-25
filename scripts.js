@@ -1301,6 +1301,23 @@ document.addEventListener("DOMContentLoaded", () => {
 		"spatial sound track": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 	};
 
+	// Define uncountable items that should not be pluralized automatically
+	const uncountableItems = [
+		"carp",
+		"copper",
+		"dice",
+		"fish",
+		"fuel for resource extraction",
+		"milk",
+		"salmon",
+		"orca",
+		"scrap metal",
+		"high quality metal",
+		"trout",
+		"perch",
+		"fruit"
+	];
+
 	// Function to populate type dropdown based on item
 	function populateTypeDropdown(selectElement, itemName = "") {
 		const currentValue = selectElement.value;
@@ -1736,10 +1753,6 @@ document.addEventListener("DOMContentLoaded", () => {
             <select class="item-type-select" style="width: 120px;">
                 <option value="">Type</option>
             </select>
-            <div class="checkbox-item flex-group">
-                <input type="checkbox" id="plural-${rowId}" class="plural-cb">
-                <label for="plural-${rowId}">Plural (s)</label>
-            </div>
             ${!isFirst
 				? `<button type="button" class="remove-item-btn">&times;</button>`
 				: ""
@@ -1856,15 +1869,15 @@ document.addEventListener("DOMContentLoaded", () => {
 				.map((row) => {
 					let name = row.querySelector(".item-name").value.trim();
 					const qty = row.querySelector(".qty-input").value.trim();
-					const isPlural = row.querySelector(".plural-cb").checked;
 					const itemType = row.querySelector(".item-type-select")?.value;
 
 					if (!name) return null;
 
 					const parsedQty = parseFloat(qty.replace(/\./g, ""));
-					const autoPlural = !isNaN(parsedQty) && parsedQty > 1;
+					const isUncountable = uncountableItems.includes(name.toLowerCase().trim());
+					const autoPlural = !isNaN(parsedQty) && parsedQty > 1 && !isUncountable;
 
-					if (isPlural || autoPlural) {
+					if (autoPlural) {
 						if (name.includes("container")) {
 							name = name.replace("container", "containers");
 						} else if (!name.toLowerCase().endsWith("s")) {
