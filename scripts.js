@@ -1861,10 +1861,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 					if (!name) return null;
 
-					if (isPlural) {
+					const parsedQty = parseFloat(qty.replace(/\./g, ""));
+					const autoPlural = !isNaN(parsedQty) && parsedQty > 1;
+
+					if (isPlural || autoPlural) {
 						if (name.includes("container")) {
 							name = name.replace("container", "containers");
-						} else {
+						} else if (!name.toLowerCase().endsWith("s")) {
 							name += "s";
 						}
 					}
