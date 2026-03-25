@@ -1315,7 +1315,8 @@ document.addEventListener("DOMContentLoaded", () => {
 		"high quality metal",
 		"trout",
 		"perch",
-		"fruit"
+		"fruit",
+		"timber"
 	];
 
 	// Function to populate type dropdown based on item
