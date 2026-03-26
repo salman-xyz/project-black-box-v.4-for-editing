@@ -417,6 +417,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const carPriceLabel = document.getElementById("carPriceLabel");
 	const carOutput = document.getElementById("carOutput");
 	const carCopyBtn = document.getElementById("carCopyBtn");
+	const carResetBtn = document.getElementById("carResetBtn");
 	let carTransactionType = "Buying";
 
 	const carNames = [
@@ -1049,6 +1050,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	carCopyBtn.addEventListener("click", () =>
 		copyToClipboard(carOutput.textContent, carCopyBtn, resetCarForm)
 	);
+	carResetBtn.addEventListener("click", resetCarForm);
 
 	document.getElementById("car-ads-page").addEventListener("input", generateCarAd);
 
@@ -1074,6 +1076,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const housePriceLabel = document.getElementById("housePriceLabel");
 	const houseOutput = document.getElementById("houseOutput");
 	const houseCopyBtn = document.getElementById("houseCopyBtn");
+	const houseResetBtn = document.getElementById("houseResetBtn");
 	let houseTransactionType = "Selling";
 
 	const locations = [
@@ -1275,6 +1278,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	houseCopyBtn.addEventListener("click", () =>
 		copyToClipboard(houseOutput.textContent, houseCopyBtn, resetHouseForm)
 	);
+	houseResetBtn.addEventListener("click", resetHouseForm);
 
 	document.getElementById("house-ads-page").addEventListener("input", generateHouseAd);
 
@@ -1289,7 +1293,8 @@ document.addEventListener("DOMContentLoaded", () => {
 	const inBulkCheckbox = document.getElementById("inBulk");
 	const respectivelyCheckbox = document.getElementById("respectively");
 	const itemOutput = document.getElementById("itemOutput");
-	const itemCopyResetBtn = document.getElementById("itemCopyResetBtn");
+	const itemCopyBtn = document.getElementById("itemCopyBtn");
+	const itemResetBtn = document.getElementById("itemResetBtn");
 	const pricingLabel = document.getElementById("pricingLabel");
 	const itemsLabel = document.getElementById("itemsLabel");
 
@@ -1975,12 +1980,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			updateFormState();
 		}
 	});
-	itemCopyResetBtn.addEventListener("click", () => {
-		if (itemOutput.textContent) {
-			copyToClipboard(itemOutput.textContent, itemCopyResetBtn);
-		}
-
-		// Reset functionality
+	function resetItemForm() {
 		itemsContainer.innerHTML = "";
 		createItemRow(true);
 
@@ -2000,7 +2000,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		// Clear output explicitly
 		itemOutput.textContent = "";
+	}
+
+	itemCopyBtn.addEventListener("click", () => {
+		if (itemOutput.textContent) {
+			copyToClipboard(itemOutput.textContent, itemCopyBtn, resetItemForm);
+		}
 	});
+	itemResetBtn.addEventListener("click", resetItemForm);
 
 	const itemsAdsPage = document.getElementById("items-ads-page");
 	itemsAdsPage.addEventListener("input", generateItemAd);
@@ -2023,6 +2030,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	);
 	const clothingOutput = document.getElementById("clothingOutput");
 	const clothingCopyBtn = document.getElementById("clothingCopyBtn");
+	const clothingResetBtn = document.getElementById("clothingResetBtn");
 
 	let clothingTransactionType = "Buying";
 	const clothingSuggestions = [
@@ -2721,6 +2729,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			resetClothingForm
 		)
 	);
+	clothingResetBtn.addEventListener("click", resetClothingForm);
 
 	document.getElementById("clothing-ads-page").addEventListener("input", generateClothingAd);
 
@@ -2745,8 +2754,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const businessPriceLabel = document.getElementById("businessPriceLabel");
 	const businessOutput = document.getElementById("businessOutput");
 	const businessCopyBtn = document.getElementById("businessCopyBtn");
-
-
+	const businessResetBtn = document.getElementById("businessResetBtn");
 	let businessTransactionType = "Buying";
 	const businessNames = [
 		"Ammunition Store",
@@ -2948,6 +2956,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			resetBusinessForm
 		)
 	);
+	businessResetBtn.addEventListener("click", resetBusinessForm);
 
 	document.getElementById("business-ads-page").addEventListener("input", generateBusinessAd);
 
@@ -2961,6 +2970,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const perHourCheckbox = document.getElementById("perHour");
 	const workOutput = document.getElementById("workOutput");
 	const workCopyBtn = document.getElementById("workCopyBtn");
+	const workResetBtn = document.getElementById("workResetBtn");
 
 	const workSuggestions = [
 		"Looking for a job as a driver",
@@ -3074,6 +3084,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	workCopyBtn.addEventListener("click", () =>
 		copyToClipboard(workOutput.textContent, workCopyBtn, resetWorkForm)
 	);
+	workResetBtn.addEventListener("click", resetWorkForm);
 
 	document.getElementById("work-ads-page").addEventListener("input", generateWorkAd);
 
