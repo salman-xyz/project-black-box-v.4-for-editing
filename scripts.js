@@ -1751,9 +1751,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="autocomplete-suggestions hidden"></div>
             </div>
             <input type="text" class="qty-input" placeholder="Qty">
-            <select class="item-type-select" style="width: 120px;">
-                <option value="">Type</option>
-            </select>
+            <div style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
+                <div class="checkbox-item" style="margin: 0;">
+                    <input type="checkbox" id="forcePlural-${rowId}" class="force-plural-cb">
+                    <label for="forcePlural-${rowId}">Pluralize(s)</label>
+                </div>
+                <select class="item-type-select" style="width: 120px;">
+                    <option value="">Type</option>
+                </select>
+            </div>
             ${!isFirst
 				? `<button type="button" class="remove-item-btn">&times;</button>`
 				: ""
@@ -1871,12 +1877,14 @@ document.addEventListener("DOMContentLoaded", () => {
 					let name = row.querySelector(".item-name").value.trim();
 					const qty = row.querySelector(".qty-input").value.trim();
 					const itemType = row.querySelector(".item-type-select")?.value;
+					const forcePlural = row.querySelector(".force-plural-cb")?.checked;
 
 					if (!name) return null;
 
 					const parsedQty = parseFloat(qty.replace(/\./g, ""));
 					const isUncountable = uncountableItems.includes(name.toLowerCase().trim());
-					const autoPlural = !isNaN(parsedQty) && parsedQty > 1 && !isUncountable;
+					const inBulkSelected = document.getElementById("inBulk")?.checked;
+					const autoPlural = !isUncountable && (forcePlural || inBulkSelected || (!isNaN(parsedQty) && parsedQty > 1));
 
 					if (autoPlural) {
 						if (name.includes("container")) {
@@ -1994,9 +2002,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		itemOutput.textContent = "";
 	});
 
-	document
-		.getElementById("items-ads-page")
-		.addEventListener("input", generateItemAd);
+	const itemsAdsPage = document.getElementById("items-ads-page");
+	itemsAdsPage.addEventListener("input", generateItemAd);
+	itemsAdsPage.addEventListener("change", generateItemAd);
 	createItemRow(true);
 	updateFormState();
 
@@ -2547,9 +2555,9 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="input-group">
                 <label>Gender</label>
                 <div class="button-group">
-                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-none-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="" checked><label for="g-none-${sectionId}">None</label></div>
-                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-men-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for men"><label for="g-men-${sectionId}">Men</label></div>
-                    <div class="checkbox-item flex-group" style="flex:1;"><input type="radio" id="g-women-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for women"><label for="g-women-${sectionId}">Women</label></div>
+                    <div class="checkbox-item"><input type="radio" id="g-none-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="" checked><label for="g-none-${sectionId}">None</label></div>
+                    <div class="checkbox-item"><input type="radio" id="g-men-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for men"><label for="g-men-${sectionId}">Men</label></div>
+                    <div class="checkbox-item"><input type="radio" id="g-women-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for women"><label for="g-women-${sectionId}">Women</label></div>
                 </div>
             </div>
         `;
