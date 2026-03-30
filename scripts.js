@@ -1742,6 +1742,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"megalodon",
 		"ray",
 		"orca",
+		"pet cosmodog",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -2487,6 +2488,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"large LV crossbody bag skin",
 		"HaHaHa set crossbody bag skin",
 		"LW new sample branded neon pants",
+		"Cubic Friend paired set backpack skin",
 
 
 	];
