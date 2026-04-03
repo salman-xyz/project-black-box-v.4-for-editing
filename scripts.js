@@ -1327,7 +1327,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"high quality pickaxe",
 		"medium quality pickaxe",
 		"low quality pickaxe",
-		"obsidian",
 	];
 
 	// Function to populate type dropdown based on item
@@ -1752,6 +1751,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"premium quality pickaxe",
 		"max quality pickaxe",
 		"obsidian",
+		"pet easter bunny",
 	];
 
 	function createItemRow(isFirst = false) {
