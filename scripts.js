@@ -1328,7 +1328,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"medium quality pickaxe",
 		"low quality pickaxe",
 		"obsidian",
-
 	];
 
 	// Function to populate type dropdown based on item
