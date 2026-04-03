@@ -1322,12 +1322,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		"perch",
 		"fruit",
 		"timber"
-                "obsidian",
-                "premium quality pickaxe",
-                "max quality pickaxe",
-                "high quality pickaxe",
-                "medium quality pickaxe",
-                "low quality pickaxe",
+		"premium quality pickaxe",
+		"max quality pickaxe",
+		"high quality pickaxe",
+		"medium quality pickaxe",
+		"low quality pickaxe",
+		"obsidian",
 
 	];
 
@@ -1750,9 +1750,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		"ray",
 		"orca",
 		"pet cosmodog",
-                "premium quality pickaxe",
-                "max quality pickaxe",
-                "obsidian",
+		"premium quality pickaxe",
+		"max quality pickaxe",
+		"obsidian",
 	];
 
 	function createItemRow(isFirst = false) {
