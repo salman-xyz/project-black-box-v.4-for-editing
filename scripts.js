@@ -1321,7 +1321,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"trout",
 		"perch",
 		"fruit",
-		"timber"
+		"timber",
 		"premium quality pickaxe",
 		"max quality pickaxe",
 		"high quality pickaxe",
