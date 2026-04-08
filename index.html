@@ -35,10 +35,9 @@
     <div class="app-layout">
         <!-- Navigation -->
         <nav class="main-nav">
-            <a href="#cars" class="nav-link active" data-page="car-ads-page">Car Ads</a>
+            <a href="#cars" class="nav-link" data-page="car-ads-page">Car Ads</a>
             <a href="#houses" class="nav-link" data-page="house-ads-page">House Ads</a>
-            <a href="#items" class="nav-link" data-page="items-ads-page">Items Ads</a>
-            <a href="#clothing" class="nav-link" data-page="clothing-ads-page">Clothing Ads</a>
+            <a href="#items" class="nav-link active" data-page="items-ads-page">Items & Clothing</a>
             <a href="#business" class="nav-link" data-page="business-ads-page">Business Ads</a>
             <a href="#work" class="nav-link" data-page="work-ads-page">Work Ads</a>
             <a href="#dating" class="nav-link" data-page="dating-ads-page">Dating Ads</a>
@@ -256,13 +255,25 @@
                 </div>
             </div>
 
-            <!-- PAGE: Items Ads (TransactionForge) -->
-            <div class="container page-content hidden" id="items-ads-page">
+            <!-- PAGE: Items & Clothing Ads (Merged) -->
+            <div class="container page-content" id="items-ads-page">
                 <div class="header">
-                    <h1><i class="fas fa-box-open"></i> TransactionForge</h1>
-                    <p class="subtitle">Quickly generate descriptions for in-game transactions</p>
+                    <h1><i class="fas fa-box-open"></i> Items & Clothing Ads</h1>
+                    <p class="subtitle">Generate ads for items, clothing, and accessories</p>
                 </div>
                 <div class="form-section">
+                    <!-- Category Toggle -->
+                    <div class="input-group">
+                        <label>Category</label>
+                        <div class="button-group category-toggle">
+                            <button type="button" class="toggle-btn category-btn active" data-category="items">
+                                <i class="fas fa-box-open"></i> Items
+                            </button>
+                            <button type="button" class="toggle-btn category-btn" data-category="clothing">
+                                <i class="fas fa-shirt"></i> Clothing
+                            </button>
+                        </div>
+                    </div>
                     <!-- Transaction Type -->
                     <div class="input-group">
                         <label>Transaction Type</label>
@@ -279,7 +290,7 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Items -->
+                    <!-- Items Container -->
                     <div class="input-group">
                         <label id="itemsLabel">Items</label>
                         <div id="itemsContainer">
@@ -314,65 +325,6 @@
                         <button type="button" id="itemCopyBtn" class="action-btn btn-copy"
                             style="background-color: #28a745; color: white;">Copy</button>
                         <button type="button" id="itemResetBtn" class="action-btn btn-reset"
-                            style="background-color: #dc3545; color: white;">Reset</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PAGE: Clothing Ads -->
-            <div class="container page-content hidden" id="clothing-ads-page">
-                <div class="header">
-                    <h1><i class="fas fa-shirt"></i> Clothing Ads Generator</h1>
-                    <p class="subtitle">Design the perfect ad for your clothing items</p>
-                </div>
-                <div class="form-section">
-                    <!-- Transaction Type -->
-                    <div class="input-group">
-                        <label>Transaction Type</label>
-                        <div class="flex-group">
-                            <div class="button-group" style="flex:1;">
-                                <button type="button" class="toggle-btn clothing-transaction-btn active"
-                                    data-type="Buying">Buying</button>
-                                <button type="button" class="toggle-btn clothing-transaction-btn"
-                                    data-type="Selling">Selling</button>
-                            </div>
-                            <div class="checkbox-item flex-group">
-                                <input type="checkbox" id="clothingIsTrading">
-                                <label for="clothingIsTrading" style="padding: 12px 25px;">Trading?</label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Clothing Items Container -->
-                    <div id="clothingItemsContainer" class="form-section" style="gap: 15px;">
-                        <!-- Clothing item sections will be injected here -->
-                    </div>
-
-                    <div class="action-buttons" style="justify-content: center;">
-                        <button type="button" id="add-clothing-item-btn" class="action-btn"
-                            style="background-color: var(--accent-color); color: white; flex: 0.5;"><i
-                                class="fas fa-plus"></i>Add Item</button>
-                    </div>
-
-                    <div class="input-group">
-                        <div class="checkbox-grid">
-                            <div class="checkbox-item"><input type="checkbox" id="clothingRespectively"><label
-                                    for="clothingRespectively">Respectively</label></div>
-                        </div>
-                    </div>
-
-                    <!-- Output -->
-                    <div class="input-group">
-                        <label>Generated Ad</label>
-                        <div id="clothingOutput" class="output-area">Your clothing advertisement will appear here...
-                        </div>
-                    </div>
-
-                    <!-- Actions -->
-                    <div class="action-buttons">
-                        <button type="button" id="clothingCopyBtn" class="action-btn btn-copy"
-                            style="background-color: #28a745; color: white;">Copy</button>
-                        <button type="button" id="clothingResetBtn" class="action-btn btn-reset"
                             style="background-color: #dc3545; color: white;">Reset</button>
                     </div>
                 </div>

@@ -1282,7 +1282,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	document.getElementById("house-ads-page").addEventListener("input", generateHouseAd);
 
-	// --- ITEMS ADS (TRANSACTIONFORGE) LOGIC ---
+	// --- ITEMS & CLOTHING ADS (MERGED) LOGIC ---
+	const categoryBtns = document.querySelectorAll(".category-btn");
 	const itemTransactionBtns = document.querySelectorAll(
 		".item-transaction-btn"
 	);
@@ -1297,6 +1298,23 @@ document.addEventListener("DOMContentLoaded", () => {
 	const itemResetBtn = document.getElementById("itemResetBtn");
 	const pricingLabel = document.getElementById("pricingLabel");
 	const itemsLabel = document.getElementById("itemsLabel");
+
+	let currentCategory = "items";
+
+	const colors = [
+		"Red",
+		"Blue",
+		"Green",
+		"Black",
+		"White",
+		"Yellow",
+		"Purple",
+		"Orange",
+		"Pink",
+		"Gray",
+		"Brown",
+		"Checkered",
+	];
 
 	// Define type restrictions for specific items
 	const itemTypeRestrictions = {
@@ -1363,6 +1381,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 	let itemTransactionType = "Selling";
+
+	// Combined suggestions list
 	const itemSuggestionsList = [
 		"alphabet",
 		"alphabet (G)",
@@ -1752,298 +1772,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"max quality pickaxe",
 		"obsidian",
 		"pet easter bunny",
-	];
-
-	function createItemRow(isFirst = false) {
-		const rowId = `item-${Date.now()}-${Math.random()}`;
-		const row = document.createElement("div");
-		row.className = "item-row";
-		row.id = rowId;
-
-		row.innerHTML = `
-            <div class="autocomplete-container">
-                <input type="text" class="item-name" placeholder="Item Name">
-                <div class="autocomplete-suggestions hidden"></div>
-            </div>
-            <input type="text" class="qty-input" placeholder="Qty">
-            <div style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
-                <div class="checkbox-item" style="margin: 0;">
-                    <input type="checkbox" id="forcePlural-${rowId}" class="force-plural-cb">
-                    <label for="forcePlural-${rowId}">Pluralize(s)</label>
-                </div>
-                <select class="item-type-select" style="width: 120px;">
-                    <option value="">Type</option>
-                </select>
-            </div>
-            ${!isFirst
-				? `<button type="button" class="remove-item-btn">&times;</button>`
-				: ""
-			}
-        `;
-
-		const nameInput = row.querySelector(".item-name");
-		const suggestionsDiv = row.querySelector(".autocomplete-suggestions");
-		const typeSelect = row.querySelector(".item-type-select");
-
-		// CORRECTED: Ensure the item-specific suggestion list is used here.
-		setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
-
-		// Populate type dropdown initially with all types
-		populateTypeDropdown(typeSelect, "");
-
-		// Add event listener to update type dropdown when item name changes
-		nameInput.addEventListener("input", () => {
-			populateTypeDropdown(typeSelect, nameInput.value);
-		});
-
-		if (!isFirst) {
-			row.querySelector(".remove-item-btn").addEventListener(
-				"click",
-				() => {
-					row.remove();
-					updateFormState();
-				}
-			);
-		}
-
-		itemsContainer.appendChild(row);
-		return row;
-	}
-
-	function createPriceRow() {
-		const rowId = `price-${Date.now()}-${Math.random()}`;
-		const row = document.createElement("div");
-		row.className = "flex-group";
-		row.style.marginTop = "10px";
-		row.innerHTML = `
-            <input type="text" class="price-input" placeholder="Price">
-            <div class="checkbox-item flex-group">
-                <input type="checkbox" id="each-${rowId}" class="each-cb">
-                <label for="each-${rowId}">each</label>
-            </div>
-        `;
-		pricingContainer.appendChild(row);
-
-		const priceInput = row.querySelector(".price-input");
-		const eachCb = row.querySelector(".each-cb");
-		handlePriceEachDisabled(priceInput, eachCb);
-	}
-
-	function updateFormState() {
-		const isTrading = isTradingCheckbox.checked;
-		const itemCount = itemsContainer.children.length;
-
-		// Manage item rows
-		if (isTrading) {
-			while (itemsContainer.children.length > 2) {
-				itemsContainer.lastChild.remove();
-			}
-			while (itemsContainer.children.length < 2) {
-				createItemRow(itemsContainer.children.length === 0);
-			}
-			addItemBtn.classList.add("hidden");
-			itemsLabel.textContent = "Your Item & Wanted Item";
-		} else {
-			addItemBtn.classList.remove("hidden");
-			addItemBtn.disabled = itemCount >= 3;
-			itemsLabel.textContent = "Items";
-		}
-
-		// Manage pricing section
-		pricingContainer.innerHTML = "";
-		if (isTrading) {
-			pricingContainer.innerHTML =
-				'<p style="color: var(--secondary-text);">Price: Negotiable</p>';
-			pricingLabel.textContent = "Pricing";
-			document
-				.getElementById("inBulk")
-				.parentElement.parentElement.classList.add("hidden");
-		} else {
-			document
-				.getElementById("inBulk")
-				.parentElement.parentElement.classList.remove("hidden");
-			pricingLabel.textContent =
-				itemTransactionType === "Buying" ? "Budget" : "Pricing";
-			for (let i = 0; i < itemsContainer.children.length; i++) {
-				createPriceRow();
-			}
-		}
-		generateItemAd();
-	}
-
-	function generateItemAd() {
-		const isTrading = isTradingCheckbox.checked;
-		let ad = "";
-
-		if (isTrading) {
-			const yourItemName =
-				itemsContainer.children[0]
-					?.querySelector(".item-name")
-					.value.trim() || "Your Item";
-			const wantedItemName =
-				itemsContainer.children[1]
-					?.querySelector(".item-name")
-					.value.trim() || "Wanted Item";
-			ad = `Trading ${yourItemName} for ${wantedItemName}. Price: Negotiable`;
-		} else {
-			let transaction = itemTransactionType;
-			const items = Array.from(itemsContainer.children)
-				.map((row) => {
-					let name = row.querySelector(".item-name").value.trim();
-					const qty = row.querySelector(".qty-input").value.trim();
-					const itemType = row.querySelector(".item-type-select")?.value;
-					const forcePlural = row.querySelector(".force-plural-cb")?.checked;
-
-					if (!name) return null;
-
-					const parsedQty = parseFloat(qty.replace(/\./g, ""));
-					const isUncountable = uncountableItems.includes(name.toLowerCase().trim());
-					const inBulkSelected = document.getElementById("inBulk")?.checked;
-					const autoPlural = !isUncountable && (forcePlural || inBulkSelected || (!isNaN(parsedQty) && parsedQty > 1));
-
-					if (autoPlural) {
-						if (name.includes("container")) {
-							name = name.replace("container", "containers");
-						} else if (!name.toLowerCase().endsWith("s")) {
-							name += "s";
-						}
-					}
-					if (itemType) name += ` of type ${itemType}`;
-
-					if (qty === "1") {
-						const article = "aeiou".includes(name[0].toLowerCase())
-							? "an"
-							: "a";
-						return `${article} ${name}`;
-					}
-					return qty ? `${formatQuantity(qty)} ${name}` : name;
-				})
-				.filter(Boolean);
-
-			if (items.length === 0) {
-				itemOutput.textContent = "";
-				return;
-			}
-
-			const prices = Array.from(pricingContainer.children).map((row) => {
-				const price = row.querySelector(".price-input")?.value.trim();
-				const isEach = row.querySelector(".each-cb")?.checked;
-				let formatted = formatPrice(price);
-				if (isEach) formatted += " each";
-				return formatted;
-			});
-
-			const joinWithAnd = (arr) => {
-				if (arr.length < 2) return arr.join("");
-				if (arr.length === 2) return arr.join(" and ");
-				return (
-					arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1]
-				);
-			};
-
-			const priceLabel =
-				itemTransactionType === "Buying" ? "Budget" : "Price";
-
-			if (items.length > 1 && respectivelyCheckbox.checked) {
-				ad = `${transaction} ${joinWithAnd(
-					items
-				)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
-			} else {
-				ad = `${transaction} ${joinWithAnd(items)}`;
-				if (inBulkCheckbox.checked) ad += " in bulk";
-				ad += `. ${priceLabel}: `;
-
-				const combinedPriceText = joinWithAnd(
-					prices.filter(
-						(p) => p !== "Negotiable" || prices.length === 1
-					)
-				);
-				const finalPrice = combinedPriceText || "Negotiable";
-				ad += finalPrice;
-
-				if (
-					finalPrice.includes("Million") ||
-					finalPrice.includes("Billion") ||
-					finalPrice.includes("Negotiable") ||
-					finalPrice.includes("each")
-				) {
-					ad += ".";
-				}
-			}
-		}
-		itemOutput.textContent = ad.trim().replace(/\.\./g, ".");
-	}
-
-	// Event Listeners for Items Ad
-	itemTransactionBtns.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			itemTransactionBtns.forEach((b) => b.classList.remove("active"));
-			btn.classList.add("active");
-			itemTransactionType = btn.dataset.type;
-			updateFormState();
-		});
-	});
-	isTradingCheckbox.addEventListener("change", updateFormState);
-	addItemBtn.addEventListener("click", () => {
-		if (itemsContainer.children.length < 3) {
-			createItemRow();
-			updateFormState();
-		}
-	});
-	function resetItemForm() {
-		itemsContainer.innerHTML = "";
-		createItemRow(true);
-
-		// Reset transaction type to Selling
-		itemTransactionBtns.forEach((b) => b.classList.remove("active"));
-		document
-			.querySelector('.item-transaction-btn[data-type="Selling"]')
-			.classList.add("active");
-		itemTransactionType = "Selling";
-
-		// Reset checkboxes
-		isTradingCheckbox.checked = false;
-		document.getElementById("inBulk").checked = false;
-		document.getElementById("respectively").checked = false;
-
-		updateFormState();
-
-		// Clear output explicitly
-		itemOutput.textContent = "";
-	}
-
-	itemCopyBtn.addEventListener("click", () => {
-		if (itemOutput.textContent) {
-			copyToClipboard(itemOutput.textContent, itemCopyBtn, resetItemForm);
-		}
-	});
-	itemResetBtn.addEventListener("click", resetItemForm);
-
-	const itemsAdsPage = document.getElementById("items-ads-page");
-	itemsAdsPage.addEventListener("input", generateItemAd);
-	itemsAdsPage.addEventListener("change", generateItemAd);
-	createItemRow(true);
-	updateFormState();
-
-	// --- CLOTHING ADS LOGIC ---
-	const clothingTransactionBtns = document.querySelectorAll(
-		".clothing-transaction-btn"
-	);
-	const clothingIsTradingCheckbox =
-		document.getElementById("clothingIsTrading");
-	const clothingItemsContainer = document.getElementById(
-		"clothingItemsContainer"
-	);
-	const addClothingItemBtn = document.getElementById("add-clothing-item-btn");
-	const clothingRespectivelyCheckbox = document.getElementById(
-		"clothingRespectively"
-	);
-	const clothingOutput = document.getElementById("clothingOutput");
-	const clothingCopyBtn = document.getElementById("clothingCopyBtn");
-	const clothingResetBtn = document.getElementById("clothingResetBtn");
-
-	let clothingTransactionType = "Buying";
-	const clothingSuggestions = [
+		// Clothing suggestions
 		"Abibas suit",
 		"Air Bior pullover sweater",
 		"Alaska winter jacket",
@@ -2062,7 +1791,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"branded T-shirt",
 		"bright hoodie",
 		"bright StarWars hoodie",
-		"ston islan classic sport pants",
 		"CAP T-shirt",
 		"Casual neon torso",
 		"classic denim jacket",
@@ -2137,7 +1865,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"branded colourful T-shirt",
 		"open olympics top",
 		"wide printed football T-shirt",
-		"ston islan classic sports jacket",
 		"tapered classic turtleneck",
 		"wedding dress",
 		"gothic hoodie with neon eyes",
@@ -2166,7 +1893,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"summer top",
 		"top 2 outerwear",
 		"top with chains",
-		"topic pok",
 		"Watch Me sweater",
 		"Spring Set",
 		"winter collection dress",
@@ -2220,7 +1946,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"shorts",
 		"skater jeans",
 		"spider pants",
-		"Stonislan pants",
 		"summer voyage shorts",
 		"swordmen pants",
 		"TRON pants",
@@ -2238,7 +1963,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"S cargo pants",
 		"skirt",
 		"skirt with tights",
-		"belted pants",
 		"ripped pants with neon strips",
 		"Abibas Keezy Foam shoes",
 		"Abibas Marquee Boost Lows shoes",
@@ -2319,7 +2043,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"toothless dragon on the shoulder accessory",
 		"wristband accessory",
 		"beads accessory",
-		"fluorescent cat ears",
 		"navel piercing accessory",
 		"onelove chain",
 		"alien with neon eyes mask",
@@ -2380,7 +2103,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"shamanic mask",
 		"skeleton king mask",
 		"snowboarders mask",
-		"snowflake glasses",
 		"snowman mask",
 		"sports mask",
 		"stealthy mask",
@@ -2498,253 +2220,345 @@ document.addEventListener("DOMContentLoaded", () => {
 		"HaHaHa set crossbody bag skin",
 		"LW new sample branded neon pants",
 		"Cubic Friend paired set backpack skin",
-
-
-	];
-	const colors = [
-		"Red",
-		"Blue",
-		"Green",
-		"Black",
-		"White",
-		"Yellow",
-		"Purple",
-		"Orange",
-		"Pink",
-		"Gray",
-		"Brown",
-		"Checkered",
 	];
 
-	function createClothingItemSection(isFirst = false) {
-		const count = clothingItemsContainer.children.length + 1;
-		const sectionId = `clothing-item-${Date.now()}`;
-		const section = document.createElement("div");
-		section.className = "clothing-item-section";
-		section.id = sectionId;
+	function createItemRow(isFirst = false) {
+		const rowId = `item-${Date.now()}-${Math.random()}`;
+		const row = document.createElement("div");
+		row.className = "item-row";
+		row.id = rowId;
 
 		let colorOptions =
-			`<option value="">Default</option>` +
+			`<option value="">Color</option>` +
 			colors
 				.map((c) => `<option value="${c.toLowerCase()}">${c}</option>`)
 				.join("");
-		let typeOptions =
-			`<option value="">Default</option>` +
-			Array.from(
-				{ length: 40 },
-				(_, i) => `<option value="${i + 1}">Type ${i + 1}</option>`
-			).join("");
 
-		section.innerHTML = `
-            <h3>Clothing Item ${count}</h3>
+		row.innerHTML = `
+            <div class="item-row-main">
+                <div class="autocomplete-container">
+                    <input type="text" class="item-name" placeholder="${currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name'}">
+                    <div class="autocomplete-suggestions hidden"></div>
+                </div>
+                <input type="text" class="qty-input" placeholder="Qty">
+            </div>
+            <div class="item-row-options">
+                <div class="clothing-options ${currentCategory === 'items' ? 'hidden' : ''}">
+                    <select class="item-color-select" style="width: 110px;">
+                        ${colorOptions}
+                    </select>
+                    <div class="gender-options">
+                        <div class="checkbox-item"><input type="radio" id="g-none-${rowId}" name="gender-${rowId}" class="item-gender" value="" checked><label for="g-none-${rowId}">Default</label></div>
+                        <div class="checkbox-item"><input type="radio" id="g-men-${rowId}" name="gender-${rowId}" class="item-gender" value="for men"><label for="g-men-${rowId}">Men</label></div>
+                        <div class="checkbox-item"><input type="radio" id="g-women-${rowId}" name="gender-${rowId}" class="item-gender" value="for women"><label for="g-women-${rowId}">Women</label></div>
+                    </div>
+                </div>
+                <div class="item-options ${currentCategory === 'clothing' ? 'hidden' : ''}">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="forcePlural-${rowId}" class="force-plural-cb">
+                        <label for="forcePlural-${rowId}">Plural</label>
+                    </div>
+                </div>
+                <select class="item-type-select" style="width: 100px;">
+                    <option value="">Type</option>
+                </select>
+            </div>
             ${!isFirst
-				? `<button type="button" class="remove-clothing-btn">&times;</button>`
+				? `<button type="button" class="remove-item-btn">&times;</button>`
 				: ""
 			}
-            <div class="grid-2-col">
-                <div class="input-group">
-                    <label for="c-name-${sectionId}">Clothing Name</label>
-                     <div class="flex-group">
-                        <div class="autocomplete-container" style="flex:1;">
-                            <input type="text" id="c-name-${sectionId}" class="clothing-name" placeholder="e.g., Lui Vi T-shirt">
-                            <div class="autocomplete-suggestions hidden"></div>
-                        </div>
-                        <input type="text" class="clothing-qty" placeholder="Qty" style="width: 80px;">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label for="c-color-${sectionId}">Color</label>
-                    <select id="c-color-${sectionId}" class="clothing-color">${colorOptions}</select>
-                </div>
-                <div class="input-group">
-                    <label for="c-type-${sectionId}">Type</label>
-                    <select id="c-type-${sectionId}" class="clothing-type">${typeOptions}</select>
-                </div>
-                <div class="input-group">
-                    <label for="c-price-${sectionId}">Price</label>
-                    <div class="flex-group">
-                        <input type="text" id="c-price-${sectionId}" class="clothing-price" placeholder="e.g., 500k, 1.5m">
-                        <div class="checkbox-item flex-group">
-                            <input type="checkbox" id="c-each-${sectionId}" class="clothing-each-cb">
-                            <label for="c-each-${sectionId}">each</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="input-group">
-                <label>Gender</label>
-                <div class="button-group">
-                    <div class="checkbox-item"><input type="radio" id="g-none-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="" checked><label for="g-none-${sectionId}">None</label></div>
-                    <div class="checkbox-item"><input type="radio" id="g-men-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for men"><label for="g-men-${sectionId}">Men</label></div>
-                    <div class="checkbox-item"><input type="radio" id="g-women-${sectionId}" name="gender-${sectionId}" class="clothing-gender" value="for women"><label for="g-women-${sectionId}">Women</label></div>
-                </div>
-            </div>
         `;
 
-		const nameInput = section.querySelector(".clothing-name");
-		const suggestionsDiv = section.querySelector(
-			".autocomplete-suggestions"
-		);
-		setupAutocomplete(nameInput, suggestionsDiv, clothingSuggestions);
+		const nameInput = row.querySelector(".item-name");
+		const suggestionsDiv = row.querySelector(".autocomplete-suggestions");
+		const typeSelect = row.querySelector(".item-type-select");
+
+		setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
+
+		populateTypeDropdown(typeSelect, "");
+
+		nameInput.addEventListener("input", () => {
+			populateTypeDropdown(typeSelect, nameInput.value);
+		});
 
 		if (!isFirst) {
-			section
-				.querySelector(".remove-clothing-btn")
-				.addEventListener("click", () => {
-					section.remove();
-					updateClothingItemHeaders();
-					updateAddClothingBtnState();
-				});
-		}
-
-		clothingItemsContainer.appendChild(section);
-
-		const priceInput = section.querySelector(".clothing-price");
-		const eachCb = section.querySelector(".clothing-each-cb");
-		handlePriceEachDisabled(priceInput, eachCb);
-
-		updateAddClothingBtnState();
-	}
-
-	function updateClothingItemHeaders() {
-		const sections = clothingItemsContainer.querySelectorAll(
-			".clothing-item-section"
-		);
-		sections.forEach((sec, index) => {
-			sec.querySelector("h3").textContent = `Clothing Item ${index + 1}`;
-		});
-	}
-
-	function updateAddClothingBtnState() {
-		addClothingItemBtn.disabled =
-			clothingItemsContainer.children.length >= 3;
-	}
-
-	function generateClothingAd() {
-		let transaction = clothingTransactionType;
-		if (clothingIsTradingCheckbox.checked && transaction === "Selling") {
-			transaction = "Selling or trading";
-		}
-
-		const items = Array.from(clothingItemsContainer.children)
-			.map((sec) => {
-				const color = sec.querySelector(".clothing-color").value;
-				const name = sec.querySelector(".clothing-name").value.trim();
-				const qty = sec.querySelector(".clothing-qty").value.trim();
-				const type = sec.querySelector(".clothing-type").value;
-				const gender = sec.querySelector(
-					`input[name^="gender-"]:checked`
-				).value;
-				const price = sec.querySelector(".clothing-price").value.trim();
-				const isEach = sec.querySelector(".clothing-each-cb").checked;
-
-				if (!name) return null;
-
-				let itemText = qty ? `${formatQuantity(qty)} ` : "";
-				itemText += color ? `${color} ${name}` : name;
-				if (type) itemText += ` of type ${type}`;
-				if (gender) itemText += ` ${gender}`;
-
-				let formattedPrice = formatPrice(price);
-				if (isEach && formattedPrice !== "Negotiable")
-					formattedPrice += " each";
-
-				return {
-					text: itemText.replace(/\s+/g, " ").trim(),
-					price: formattedPrice,
-				};
-			})
-			.filter(Boolean);
-
-		if (items.length === 0) {
-			clothingOutput.textContent = "Please fill out at least one item.";
-			return;
-		}
-
-		const itemTexts = items.map((i) => i.text);
-		const priceTexts = items.map((i) => i.price);
-
-		const joinWithAnd = (arr) => {
-			if (arr.length < 2) return arr.join("");
-			if (arr.length === 2) return arr.join(" and ");
-			return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
-		};
-
-		let ad = `${transaction} ${joinWithAnd(itemTexts)}.`;
-		const priceLabel =
-			clothingTransactionType === "Buying" ? "Budget" : "Price";
-
-		if (items.length > 1 && clothingRespectivelyCheckbox.checked) {
-			ad = `${transaction} ${joinWithAnd(
-				itemTexts
-			)}. ${priceLabel}: ${joinWithAnd(priceTexts)} respectively.`;
-		} else {
-			// Filter duplicate 'Negotiable' entries - if all prices are 'Negotiable', just use one
-			const uniquePrices = priceTexts.filter((price, index, arr) => {
-				if (price === "Negotiable") {
-					return arr.every((p) => p === "Negotiable")
-						? index === 0
-						: true;
+			row.querySelector(".remove-item-btn").addEventListener(
+				"click",
+				() => {
+					row.remove();
+					updateFormState();
 				}
-				return true;
-			});
+			);
+		}
 
-			const finalPriceText = joinWithAnd(uniquePrices);
-			ad += ` ${priceLabel}: ${finalPriceText}`;
+		itemsContainer.appendChild(row);
+		return row;
+	}
 
-			if (
-				finalPriceText.includes("Million") ||
-				finalPriceText.includes("Billion") ||
-				finalPriceText.includes("Negotiable") ||
-				finalPriceText.includes("each")
-			) {
-				ad += ".";
+	function createPriceRow() {
+		const rowId = `price-${Date.now()}-${Math.random()}`;
+		const row = document.createElement("div");
+		row.className = "flex-group";
+		row.style.marginTop = "10px";
+		row.innerHTML = `
+            <input type="text" class="price-input" placeholder="Price">
+            <div class="checkbox-item flex-group">
+                <input type="checkbox" id="each-${rowId}" class="each-cb">
+                <label for="each-${rowId}">each</label>
+            </div>
+        `;
+		pricingContainer.appendChild(row);
+
+		const priceInput = row.querySelector(".price-input");
+		const eachCb = row.querySelector(".each-cb");
+		handlePriceEachDisabled(priceInput, eachCb);
+	}
+
+	function updateFormState() {
+		const isTrading = isTradingCheckbox.checked;
+		const itemCount = itemsContainer.children.length;
+
+		// Update labels based on category
+		itemsLabel.textContent = currentCategory === 'clothing' ? 'Clothing Items' : 'Items';
+
+		// Toggle clothing-specific fields visibility
+		const clothingOptions = document.querySelectorAll('.clothing-options');
+		const itemOptions = document.querySelectorAll('.item-options');
+		clothingOptions.forEach(el => {
+			el.classList.toggle('hidden', currentCategory !== 'clothing');
+		});
+		itemOptions.forEach(el => {
+			el.classList.toggle('hidden', currentCategory === 'clothing');
+		});
+
+		// Update placeholders
+		const nameInputs = document.querySelectorAll('.item-name');
+		nameInputs.forEach(input => {
+			input.placeholder = currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name';
+		});
+
+		// Manage item rows
+		if (isTrading) {
+			while (itemsContainer.children.length > 2) {
+				itemsContainer.lastChild.remove();
+			}
+			while (itemsContainer.children.length < 2) {
+				createItemRow(itemsContainer.children.length === 0);
+			}
+			addItemBtn.classList.add("hidden");
+			itemsLabel.textContent = currentCategory === 'clothing' ? 'Your Clothing & Wanted Clothing' : 'Your Item & Wanted Item';
+		} else {
+			addItemBtn.classList.remove("hidden");
+			addItemBtn.disabled = itemCount >= 3;
+		}
+
+		// Manage pricing section
+		pricingContainer.innerHTML = "";
+		if (isTrading) {
+			pricingContainer.innerHTML =
+				'<p style="color: var(--secondary-text);">Price: Negotiable</p>';
+			pricingLabel.textContent = "Pricing";
+			document
+				.getElementById("inBulk")
+				.parentElement.parentElement.classList.add("hidden");
+		} else {
+			document
+				.getElementById("inBulk")
+				.parentElement.parentElement.classList.remove("hidden");
+			pricingLabel.textContent =
+				itemTransactionType === "Buying" ? "Budget" : "Pricing";
+			for (let i = 0; i < itemsContainer.children.length; i++) {
+				createPriceRow();
 			}
 		}
-
-		clothingOutput.textContent = ad.trim().replace(/\.\./g, ".");
+		generateItemAd();
 	}
 
-	function resetClothingForm() {
-		clothingItemsContainer.innerHTML = "";
-		createClothingItemSection(true);
-		clothingOutput.textContent =
-			"Your clothing advertisement will appear here...";
-		document
-			.querySelector('.clothing-transaction-btn[data-type="Buying"]')
-			.click();
-		clothingIsTradingCheckbox.checked = false;
-	}
-
-	clothingTransactionBtns.forEach((btn) => {
+	// Category toggle
+	categoryBtns.forEach((btn) => {
 		btn.addEventListener("click", () => {
-			clothingTransactionBtns.forEach((b) =>
-				b.classList.remove("active")
-			);
+			categoryBtns.forEach((b) => b.classList.remove("active"));
 			btn.classList.add("active");
-			clothingTransactionType = btn.dataset.type;
-			generateClothingAd();
+			currentCategory = btn.dataset.category;
+
+			// Clear and rebuild items with new category
+			itemsContainer.innerHTML = "";
+			createItemRow(true);
+			updateFormState();
 		});
 	});
 
-	addClothingItemBtn.addEventListener("click", () => {
-		if (clothingItemsContainer.children.length < 3) {
-			createClothingItemSection();
+	function generateItemAd() {
+		const isTrading = isTradingCheckbox.checked;
+		let ad = "";
+
+		if (isTrading) {
+			const yourItemName =
+				itemsContainer.children[0]
+					?.querySelector(".item-name")
+					.value.trim() || (currentCategory === 'clothing' ? "Your Clothing" : "Your Item");
+			const wantedItemName =
+				itemsContainer.children[1]
+					?.querySelector(".item-name")
+					.value.trim() || (currentCategory === 'clothing' ? "Wanted Clothing" : "Wanted Item");
+			ad = `Trading ${yourItemName} for ${wantedItemName}. Price: Negotiable`;
+		} else {
+			let transaction = itemTransactionType;
+			const items = Array.from(itemsContainer.children)
+				.map((row) => {
+					let name = row.querySelector(".item-name").value.trim();
+					const qty = row.querySelector(".qty-input").value.trim();
+					const itemType = row.querySelector(".item-type-select")?.value;
+					const forcePlural = row.querySelector(".force-plural-cb")?.checked;
+
+					// Clothing-specific fields
+					const color = row.querySelector(".item-color-select")?.value;
+					const gender = row.querySelector(".item-gender:checked")?.value;
+
+					if (!name) return null;
+
+					// Handle items mode
+					if (currentCategory === 'items') {
+						const parsedQty = parseFloat(qty.replace(/\./g, ""));
+						const isUncountable = uncountableItems.includes(name.toLowerCase().trim());
+						const inBulkSelected = document.getElementById("inBulk")?.checked;
+						const autoPlural = !isUncountable && (forcePlural || inBulkSelected || (!isNaN(parsedQty) && parsedQty > 1));
+
+						if (autoPlural) {
+							if (name.includes("container")) {
+								name = name.replace("container", "containers");
+							} else if (!name.toLowerCase().endsWith("s")) {
+								name += "s";
+							}
+						}
+						if (itemType) name += ` of type ${itemType}`;
+
+						if (qty === "1") {
+							const article = "aeiou".includes(name[0].toLowerCase())
+								? "an"
+								: "a";
+							return `${article} ${name}`;
+						}
+						return qty ? `${formatQuantity(qty)} ${name}` : name;
+					}
+
+					// Handle clothing mode
+					if (currentCategory === 'clothing') {
+						let itemText = qty ? `${formatQuantity(qty)} ` : "";
+						itemText += color ? `${color} ${name}` : name;
+						if (itemType) itemText += ` of type ${itemType}`;
+						if (gender) itemText += ` ${gender}`;
+						return itemText.replace(/\s+/g, " ").trim();
+					}
+
+					return name;
+				})
+				.filter(Boolean);
+
+			if (items.length === 0) {
+				itemOutput.textContent = "";
+				return;
+			}
+
+			const prices = Array.from(pricingContainer.children).map((row) => {
+				const price = row.querySelector(".price-input")?.value.trim();
+				const isEach = row.querySelector(".each-cb")?.checked;
+				let formatted = formatPrice(price);
+				if (isEach) formatted += " each";
+				return formatted;
+			});
+
+			const joinWithAnd = (arr) => {
+				if (arr.length < 2) return arr.join("");
+				if (arr.length === 2) return arr.join(" and ");
+				return (
+					arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1]
+				);
+			};
+
+			const priceLabel =
+				itemTransactionType === "Buying" ? "Budget" : "Price";
+
+			if (items.length > 1 && respectivelyCheckbox.checked) {
+				ad = `${transaction} ${joinWithAnd(
+					items
+				)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
+			} else {
+				ad = `${transaction} ${joinWithAnd(items)}`;
+				if (inBulkCheckbox.checked) ad += " in bulk";
+				ad += `. ${priceLabel}: `;
+
+				const combinedPriceText = joinWithAnd(
+					prices.filter(
+						(p) => p !== "Negotiable" || prices.length === 1
+					)
+				);
+				const finalPrice = combinedPriceText || "Negotiable";
+				ad += finalPrice;
+
+				if (
+					finalPrice.includes("Million") ||
+					finalPrice.includes("Billion") ||
+					finalPrice.includes("Negotiable") ||
+					finalPrice.includes("each")
+				) {
+					ad += ".";
+				}
+			}
+		}
+		itemOutput.textContent = ad.trim().replace(/\.\./g, ".");
+	}
+
+	// Event Listeners for Items Ad
+	itemTransactionBtns.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			itemTransactionBtns.forEach((b) => b.classList.remove("active"));
+			btn.classList.add("active");
+			itemTransactionType = btn.dataset.type;
+			updateFormState();
+		});
+	});
+	isTradingCheckbox.addEventListener("change", updateFormState);
+	addItemBtn.addEventListener("click", () => {
+		if (itemsContainer.children.length < 3) {
+			createItemRow();
+			updateFormState();
 		}
 	});
+	function resetItemForm() {
+		itemsContainer.innerHTML = "";
+		createItemRow(true);
 
-	clothingCopyBtn.addEventListener("click", () =>
-		copyToClipboard(
-			clothingOutput.textContent,
-			clothingCopyBtn,
-			resetClothingForm
-		)
-	);
-	clothingResetBtn.addEventListener("click", resetClothingForm);
+		// Reset transaction type to Selling
+		itemTransactionBtns.forEach((b) => b.classList.remove("active"));
+		document
+			.querySelector('.item-transaction-btn[data-type="Selling"]')
+			.classList.add("active");
+		itemTransactionType = "Selling";
 
-	document.getElementById("clothing-ads-page").addEventListener("input", generateClothingAd);
+		// Reset checkboxes
+		isTradingCheckbox.checked = false;
+		document.getElementById("inBulk").checked = false;
+		document.getElementById("respectively").checked = false;
 
-	createClothingItemSection(true);
+		updateFormState();
+
+		// Clear output explicitly
+		itemOutput.textContent = "";
+	}
+
+	itemCopyBtn.addEventListener("click", () => {
+		if (itemOutput.textContent) {
+			copyToClipboard(itemOutput.textContent, itemCopyBtn, resetItemForm);
+		}
+	});
+	itemResetBtn.addEventListener("click", resetItemForm);
+
+	const itemsAdsPage = document.getElementById("items-ads-page");
+	itemsAdsPage.addEventListener("input", generateItemAd);
+	itemsAdsPage.addEventListener("change", generateItemAd);
+	createItemRow(true);
+	updateFormState();
 
 	// --- BUSINESS ADS LOGIC ---
 	const businessTransactionBtns = document.querySelectorAll(
