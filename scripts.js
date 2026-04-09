@@ -2235,33 +2235,30 @@ document.addEventListener("DOMContentLoaded", () => {
 				.join("");
 
 		row.innerHTML = `
-            <div class="item-row-main">
-                <div class="autocomplete-container">
-                    <input type="text" class="item-name" placeholder="${currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name'}">
-                    <div class="autocomplete-suggestions hidden"></div>
+            <div class="item-row-grid">
+                <div class="item-left-column">
+                    <div class="autocomplete-container">
+                        <input type="text" class="item-name" placeholder="${currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name'}">
+                        <div class="autocomplete-suggestions hidden"></div>
+                    </div>
+                    <input type="text" class="qty-input" placeholder="Qty">
                 </div>
-                <input type="text" class="qty-input" placeholder="Qty">
-            </div>
-            <div class="item-row-options">
-                <div class="clothing-options ${currentCategory === 'items' ? 'hidden' : ''}">
-                    <select class="item-color-select" style="width: 110px;">
-                        ${colorOptions}
+                <div class="item-right-column">
+                    <button type="button" class="pluralize-btn ${currentCategory === 'clothing' ? 'hidden' : ''}">Pluralize(s)</button>
+                    <select class="item-type-select">
+                        <option value="">Type</option>
                     </select>
-                    <div class="gender-options">
-                        <div class="checkbox-item"><input type="radio" id="g-none-${rowId}" name="gender-${rowId}" class="item-gender" value="" checked><label for="g-none-${rowId}">Default</label></div>
-                        <div class="checkbox-item"><input type="radio" id="g-men-${rowId}" name="gender-${rowId}" class="item-gender" value="for men"><label for="g-men-${rowId}">Men</label></div>
-                        <div class="checkbox-item"><input type="radio" id="g-women-${rowId}" name="gender-${rowId}" class="item-gender" value="for women"><label for="g-women-${rowId}">Women</label></div>
-                    </div>
                 </div>
-                <div class="item-options ${currentCategory === 'clothing' ? 'hidden' : ''}">
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="forcePlural-${rowId}" class="force-plural-cb">
-                        <label for="forcePlural-${rowId}">Plural</label>
-                    </div>
-                </div>
-                <select class="item-type-select" style="width: 100px;">
-                    <option value="">Type</option>
+            </div>
+            <div class="clothing-options ${currentCategory === 'items' ? 'hidden' : ''}">
+                <select class="item-color-select" style="width: 110px;">
+                    ${colorOptions}
                 </select>
+                <div class="gender-options">
+                    <div class="checkbox-item"><input type="radio" id="g-none-${rowId}" name="gender-${rowId}" class="item-gender" value="" checked><label for="g-none-${rowId}">Default</label></div>
+                    <div class="checkbox-item"><input type="radio" id="g-men-${rowId}" name="gender-${rowId}" class="item-gender" value="for men"><label for="g-men-${rowId}">Men</label></div>
+                    <div class="checkbox-item"><input type="radio" id="g-women-${rowId}" name="gender-${rowId}" class="item-gender" value="for women"><label for="g-women-${rowId}">Women</label></div>
+                </div>
             </div>
             ${!isFirst
 				? `<button type="button" class="remove-item-btn">&times;</button>`
@@ -2272,6 +2269,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		const nameInput = row.querySelector(".item-name");
 		const suggestionsDiv = row.querySelector(".autocomplete-suggestions");
 		const typeSelect = row.querySelector(".item-type-select");
+		const pluralizeBtn = row.querySelector(".pluralize-btn");
 
 		setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
 
@@ -2280,6 +2278,14 @@ document.addEventListener("DOMContentLoaded", () => {
 		nameInput.addEventListener("input", () => {
 			populateTypeDropdown(typeSelect, nameInput.value);
 		});
+
+		if (pluralizeBtn) {
+			pluralizeBtn.addEventListener("click", () => {
+				pluralizeBtn.classList.toggle("active");
+				pluralizeBtn.setAttribute("aria-pressed", pluralizeBtn.classList.contains("active"));
+				generateItemAd();
+			});
+		}
 
 		if (!isFirst) {
 			row.querySelector(".remove-item-btn").addEventListener(
@@ -2409,7 +2415,10 @@ document.addEventListener("DOMContentLoaded", () => {
 					let name = row.querySelector(".item-name").value.trim();
 					const qty = row.querySelector(".qty-input").value.trim();
 					const itemType = row.querySelector(".item-type-select")?.value;
-					const forcePlural = row.querySelector(".force-plural-cb")?.checked;
+					const pluralizeBtn = row.querySelector(".pluralize-btn");
+                    const forcePlural = pluralizeBtn
+                        ? pluralizeBtn.classList.contains("active")
+                        : row.querySelector(".force-plural-cb")?.checked;
 
 					// Clothing-specific fields
 					const color = row.querySelector(".item-color-select")?.value;
