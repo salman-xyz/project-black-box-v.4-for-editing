@@ -2220,7 +2220,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"HaHaHa set crossbody bag skin",
 		"LW new sample branded neon pants",
 		"Cubic Friend paired set backpack skin",
-		"satanic horns",
 	];
 
 	function createItemRow(isFirst = false) {
