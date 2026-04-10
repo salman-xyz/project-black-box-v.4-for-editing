@@ -3185,4 +3185,360 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+	const managerCategorySelect = document.getElementById("managerCategorySelect");
+	const managerSearchInput = document.getElementById("managerSearchInput");
+	const managerServicesList = document.getElementById("managerServicesList");
+	const managerCart = document.getElementById("managerCart");
+	const managerSubtotal = document.getElementById("managerSubtotal");
+	const managerTax = document.getElementById("managerTax");
+	const managerTotal = document.getElementById("managerTotal");
+	const managerOrderOutput = document.getElementById("managerOrderOutput");
+	const managerBankAccountInput = document.getElementById("managerBankAccountInput");
+	const managerCopyBtn = document.getElementById("managerCopyBtn");
+	const managerResetBtn = document.getElementById("managerResetBtn");
 
+	if (!managerCategorySelect || !managerServicesList || !managerCart || !managerBankAccountInput) {
+		return;
+	}
+
+	const savedBankAccount = localStorage.getItem("managerBankAccount");
+	if (savedBankAccount !== null) {
+		managerBankAccountInput.value = savedBankAccount;
+	}
+
+	managerBankAccountInput.addEventListener("input", () => {
+		localStorage.setItem("managerBankAccount", managerBankAccountInput.value.trim());
+	});
+
+	const managerCategories = {
+		"individuals": {
+			name: "Individuals",
+			services: [
+				{ name: "Shoutout in LifeInvader CNN", price: 100000 },
+				{ name: "City broadcasts (00:00–11:59)", price: 100000 },
+				{ name: "City broadcasts (12:00–23:59)", price: 150000 },
+				{ name: "Designing a static poster", price: 100000 },
+				{ name: "Designing an animated poster", price: 200000 },
+				{ name: "Designing the promotion message", price: 70000 },
+				{ name: "Create an event with GPS", price: 25000 },
+				{ name: "LifeInvader designing a template", price: 45000 },
+				{ name: "Adding or updating a template", price: 20000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"businesses": {
+			name: "Businesses and Offices",
+			services: [
+				{ name: "Shoutout in LifeInvader CNN", price: 100000 },
+				{ name: "City broadcasts (00:00–11:59)", price: 100000 },
+				{ name: "City broadcasts (12:00–23:59)", price: 150000 },
+				{ name: "Designing a static poster", price: 100000 },
+				{ name: "Designing an animated poster", price: 200000 },
+				{ name: "Designing the promotion message", price: 70000 },
+				{ name: "Create an event with GPS", price: 25000 },
+				{ name: "LifeInvader designing a template", price: 45000 },
+				{ name: "Adding or updating a template", price: 20000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"long-term-clients": {
+			name: "Long Term Clients",
+			services: [
+				{ name: "Shoutout", price: 80000 },
+				{ name: "Morning broadcast", price: 80000 },
+				{ name: "Evening broadcast", price: 120000 },
+				{ name: "Static poster", price: 100000 },
+				{ name: "Animated poster", price: 200000 },
+				{ name: "Promotion message", price: 60000 },
+				{ name: "Event GPS", price: 25000 },
+				{ name: "Template design", price: 35000 },
+				{ name: "Template update", price: 15000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"invaders": {
+			name: "Invaders",
+			services: [
+				{ name: "Shoutout", price: 50000 },
+				{ name: "Morning broadcast", price: 60000 },
+				{ name: "Evening broadcast", price: 70000 },
+				{ name: "Static poster", price: 100000 },
+				{ name: "Animated poster", price: 200000 },
+				{ name: "Promotion message", price: 40000 },
+				{ name: "Event GPS", price: 20000 },
+				{ name: "Template design", price: 25000 },
+				{ name: "Template update", price: 10000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"state": {
+			name: "State",
+			services: [
+				{
+					name: "Shoutout",
+					price: 0,
+					note: "Free for first 3, then $90,000",
+					special: "state-shoutout"
+				},
+				{ name: "Morning broadcast", price: 80000 },
+				{ name: "Evening broadcast", price: 120000 },
+				{ name: "Static poster", price: 100000 },
+				{ name: "Animated poster", price: 200000 },
+				{ name: "Promotion message", price: 70000 },
+				{ name: "Event GPS", price: 25000 },
+				{ name: "Template design", price: 30000 },
+				{ name: "Template update", price: 10000 },
+				{ name: "Promo video (5 min)", price: 500000 },
+				{ name: "Extra footage (1 min)", price: 75000 },
+				{ name: "Priority posting", price: 100000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"political-parties": {
+			name: "Political Parties",
+			services: [
+				{ name: "Shoutout", price: 80000 },
+				{ name: "Morning broadcast", price: 80000 },
+				{ name: "Evening broadcast", price: 120000 },
+				{ name: "Static poster", price: 100000 },
+				{ name: "Animated poster", price: 200000 },
+				{ name: "Promotion message", price: 40000 },
+				{ name: "Event GPS", price: 15000 },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"families": {
+			name: "Families",
+			services: [
+				{ name: "Template renew (7 days)", price: 15000 },
+				{ name: "Template design", price: 45000 },
+				{ name: "Template update", price: 30000 }
+			]
+		},
+		"parties": {
+			name: "Parties",
+			services: [
+				{ name: "Party Bus", price: 50000, unit: "hour" },
+				{ name: "Party Limo", price: 30000, unit: "hour" },
+				{ name: "Photo Shoot", price: 100000 }
+			]
+		},
+		"southside-influencers": {
+			name: "Southside Influencers",
+			services: [
+				{ name: "Broadcast (all day)", price: 50000 },
+				{ name: "Promotion message", price: 70000 },
+				{ name: "Event GPS", price: 0, note: "Free" }
+			]
+		}
+	};
+
+	const cartItems = [];
+	let activeCategoryId = managerCategorySelect.value;
+
+	function formatCurrency(value) {
+		return `$${value.toLocaleString("de-DE")}`;
+	}
+
+	function showNotification(message, type = "success") {
+		const existing = document.querySelector(".notification");
+		if (existing) existing.remove();
+		const notification = document.createElement("div");
+		notification.className = `notification ${type}`;
+		notification.textContent = message;
+		document.body.appendChild(notification);
+		setTimeout(() => notification.classList.add("show"), 10);
+		setTimeout(() => {
+			notification.classList.remove("show");
+			setTimeout(() => notification.remove(), 400);
+		}, 3000);
+	}
+
+	function getServiceLabel(service) {
+		const priceText = service.price === 0 ? "Free" : formatCurrency(service.price) + (service.unit ? `/${service.unit}` : "");
+		return service.note ? `${priceText} (${service.note})` : priceText;
+	}
+
+	function computeItemTotal(item) {
+		if (item.special === "state-shoutout") {
+			const paidQty = Math.max(0, item.quantity - 3);
+			return paidQty * 90000;
+		}
+		return item.price * item.quantity;
+	}
+
+	function renderServices() {
+		const search = managerSearchInput.value.trim().toLowerCase();
+		const category = managerCategories[activeCategoryId];
+		const services = category ? category.services : [];
+		const matching = search
+			? services.filter((service) =>
+				service.name.toLowerCase().includes(search)
+			)
+			: [];
+
+		const serviceLabel = document.getElementById("managerServicesLabel");
+		if (search === "") {
+			serviceLabel.classList.add("hidden");
+			managerServicesList.innerHTML = `<div class="manager-empty">Search for services to begin.</div>`;
+			return;
+		}
+
+		serviceLabel.classList.remove("hidden");
+		managerServicesList.innerHTML = "";
+		if (matching.length === 0) {
+			managerServicesList.innerHTML = `<div class="manager-empty">No services found.</div>`;
+			return;
+		}
+
+		matching.forEach((service) => {
+			const item = document.createElement("div");
+			item.className = "service-item";
+			item.innerHTML = `
+				<div class="service-details">
+					<div class="service-name">${service.name}</div>
+					<div class="service-price">${getServiceLabel(service)}</div>
+				</div>
+				<button type="button" class="action-btn btn-copy">Add</button>
+			`;
+			item.querySelector("button").addEventListener("click", () => {
+				addServiceToCart(service);
+				showNotification("Service Added");
+			});
+			managerServicesList.appendChild(item);
+		});
+	}
+
+	function renderCart() {
+		managerCart.innerHTML = "";
+		if (cartItems.length === 0) {
+			managerCart.innerHTML = `<div class="manager-empty">No services selected yet.</div>`;
+			updateSummary();
+			managerOrderOutput.textContent = "Your order summary will appear here.";
+			return;
+		}
+
+		cartItems.forEach((item) => {
+			const row = document.createElement("div");
+			row.className = "cart-item";
+			row.innerHTML = `
+				<div class="cart-details">
+					<div class="cart-name">${item.name}</div>
+					<div class="cart-price">${item.special === "state-shoutout" ? "Free first 3 uses, $90,000 each after" : item.price === 0 ? "Free" : formatCurrency(item.price) + (item.unit ? `/${item.unit}` : "")}</div>
+				</div>
+				<div class="cart-controls">
+					<input type="number" min="1" value="${item.quantity}" />
+					<button type="button" class="remove-btn">Remove</button>
+				</div>
+			`;
+			const quantityInput = row.querySelector("input");
+			const removeButton = row.querySelector("button");
+
+			quantityInput.addEventListener("input", () => {
+				const value = parseInt(quantityInput.value, 10);
+				if (Number.isNaN(value) || value < 1) {
+					item.quantity = 1;
+					quantityInput.value = 1;
+				} else {
+					item.quantity = value;
+				}
+				updateSummary();
+				managerOrderOutput.textContent = generateManagerOutput();
+			});
+
+			removeButton.addEventListener("click", () => {
+				const index = cartItems.indexOf(item);
+				if (index !== -1) {
+					cartItems.splice(index, 1);
+					renderCart();
+				}
+			});
+
+			managerCart.appendChild(row);
+		});
+
+		updateSummary();
+		managerOrderOutput.textContent = generateManagerOutput();
+	}
+
+	function addServiceToCart(service) {
+		const existing = cartItems.find((item) => item.name === service.name);
+		if (existing) {
+			existing.quantity += 1;
+		} else {
+			cartItems.push({
+				name: service.name,
+				price: service.price,
+				unit: service.unit || "",
+				note: service.note || "",
+				special: service.special || "",
+				quantity: 1
+			});
+		}
+		renderCart();
+	}
+
+	function updateSummary() {
+		const subtotal = cartItems.reduce((sum, item) => sum + computeItemTotal(item), 0);
+		const tax = Math.round(subtotal * 0.03);
+		const total = subtotal + tax;
+		managerSubtotal.textContent = formatCurrency(subtotal);
+		managerTax.textContent = formatCurrency(tax);
+		managerTotal.textContent = formatCurrency(total);
+	}
+
+	function generateManagerOutput() {
+		if (cartItems.length === 0) {
+			return "Your order summary will appear here.";
+		}
+		const subtotal = cartItems.reduce((sum, item) => sum + computeItemTotal(item), 0);
+		const tax = Math.round(subtotal * 0.03);
+		const total = subtotal + tax;
+		const accountNumber = managerBankAccountInput.value.trim() || "54011";
+		const lines = ["Your Order:", ""];
+		cartItems.forEach((item) => {
+			lines.push(`${item.name} x${item.quantity}`);
+		});
+		lines.push("", `(Total with 3% Tax) = ${formatCurrency(total)}`);
+		lines.push("", `Please make your payment to Bank Account ${accountNumber} and post your payment proof here once completed.`);
+		return lines.join("\n");
+	}
+
+	managerCategorySelect.addEventListener("change", () => {
+		activeCategoryId = managerCategorySelect.value;
+		managerSearchInput.value = "";
+		cartItems.length = 0;
+		renderServices();
+		renderCart();
+	});
+
+	managerSearchInput.addEventListener("input", renderServices);
+
+	managerCopyBtn.addEventListener("click", () => {
+		if (cartItems.length === 0) {
+			showNotification("Please add at least one service before copying.", "error");
+			return;
+		}
+		const output = generateManagerOutput();
+		navigator.clipboard.writeText(output).then(() => {
+			showNotification("Order copied to clipboard.");
+			managerOrderOutput.textContent = output;
+		}).catch(() => {
+			showNotification("Unable to copy order output.", "error");
+		});
+	});
+
+	managerResetBtn.addEventListener("click", () => {
+		cartItems.length = 0;
+		managerSearchInput.value = "";
+		managerCategorySelect.selectedIndex = 0;
+		activeCategoryId = managerCategorySelect.value;
+		renderServices();
+		renderCart();
+		managerOrderOutput.textContent = "Your order summary will appear here.";
+	});
+
+	renderServices();
+	renderCart();
+});

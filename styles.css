@@ -715,6 +715,121 @@ footer {
     flex: 1;
 }
 
+.service-list,
+.cart-list {
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--input-bg);
+    display: grid;
+    gap: 12px;
+    padding: 15px;
+}
+
+.service-item,
+.cart-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--secondary-bg);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    align-items: center;
+}
+
+.service-item .service-details,
+.cart-item .cart-details {
+    display: grid;
+    gap: 6px;
+}
+
+.cart-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.service-item button,
+.cart-item button {
+    flex-shrink: 0;
+    min-width: 100px;
+}
+
+.service-item .service-name,
+.cart-item .cart-name {
+    font-weight: 700;
+    color: var(--primary-text);
+}
+
+.service-item .service-price,
+.cart-item .cart-price {
+    color: var(--secondary-text);
+    font-size: 0.95em;
+}
+
+.cart-item input[type="number"] {
+    width: 100px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--input-bg);
+    color: var(--primary-text);
+}
+
+.cart-item .remove-btn {
+    background: transparent;
+    color: var(--danger-color);
+    border: 1px solid rgba(255, 59, 48, 0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+.cart-summary {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+}
+
+.cart-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-weight: 600;
+}
+
+.total-row {
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+}
+
+.action-buttons {
+    justify-content: flex-start;
+}
+
+.manager-empty {
+    padding: 18px;
+    text-align: center;
+    color: var(--secondary-text);
+    background: var(--input-bg);
+    border-radius: 14px;
+    border: 1px dashed var(--border-color);
+}
+
+@media (max-width: 900px) {
+    .service-item,
+    .cart-item {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-item input[type="number"] {
+        width: 100%;
+    }
+}
+
 /* --- PROTECTION STYLES --- */
 
 /* Disable text selection on protected elements */

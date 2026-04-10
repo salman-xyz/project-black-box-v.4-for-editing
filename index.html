@@ -41,6 +41,7 @@
             <a href="#business" class="nav-link" data-page="business-ads-page">Business Ads</a>
             <a href="#work" class="nav-link" data-page="work-ads-page">Work Ads</a>
             <a href="#dating" class="nav-link" data-page="dating-ads-page">Dating Ads</a>
+            <a href="#manager" class="nav-link" data-page="manager-ads-page">Manager</a>
 
             <a href="#" class="nav-link" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
             <div class="theme-toggle" aria-label="Theme toggle">
@@ -486,8 +487,58 @@
                 </div>
             </div>
 
-
-
+            <!-- PAGE: Manager -->
+            <div class="container page-content hidden" id="manager-ads-page">
+                <div class="header">
+                    <h1><i class="fas fa-user-tie"></i> Manager Services</h1>
+                    <p class="subtitle">Select service categories, add items to cart, and copy the order summary.</p>
+                </div>
+                <div class="form-section">
+                    <div class="input-group">
+                        <label for="managerCategorySelect">Category</label>
+                        <select id="managerCategorySelect">
+                            <option value="individuals">Individuals</option>
+                            <option value="businesses">Businesses and Offices</option>
+                            <option value="long-term-clients">Long Term Clients</option>
+                            <option value="invaders">Invaders</option>
+                            <option value="state">State</option>
+                            <option value="political-parties">Political Parties</option>
+                            <option value="families">Families</option>
+                            <option value="parties">Parties</option>
+                            <option value="southside-influencers">Southside Influencers</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="managerSearchInput">Search Services</label>
+                        <input type="text" id="managerSearchInput" placeholder="Search services...">
+                    </div>
+                    <div class="input-group">
+                        <label id="managerServicesLabel" class="hidden">Available Services</label>
+                        <div id="managerServicesList" class="service-list"></div>
+                    </div>
+                    <div class="input-group">
+                        <label>Selected Services</label>
+                        <div id="managerCart" class="cart-list"></div>
+                        <div class="cart-summary">
+                            <div class="cart-summary-row"><span>Subtotal</span><span id="managerSubtotal">$0</span></div>
+                            <div class="cart-summary-row"><span>Tax (3%)</span><span id="managerTax">$0</span></div>
+                            <div class="cart-summary-row total-row"><span>Total with Tax</span><span id="managerTotal">$0</span></div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="managerBankAccountInput">Bank Account Number</label>
+                        <input type="text" id="managerBankAccountInput" value="54011" placeholder="Enter bank account number" />
+                    </div>
+                    <div class="input-group">
+                        <label>Order Output</label>
+                        <div id="managerOrderOutput" class="output-area">Your order summary will appear here.</div>
+                    </div>
+                    <div class="action-buttons">
+                        <button type="button" id="managerCopyBtn" class="action-btn btn-copy" style="background-color: #28a745; color: white;">Copy</button>
+                        <button type="button" id="managerResetBtn" class="action-btn btn-reset" style="background-color: #dc3545; color: white;">Reset</button>
+                    </div>
+                </div>
+            </div>
 
         </main>
     </div>
