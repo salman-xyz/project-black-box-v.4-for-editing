@@ -144,6 +144,59 @@ body {
     filter: blur(0.5px);
 }
 
+.nav-announcement {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+    margin-bottom: 8px;
+}
+
+.nav-announcement__label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    line-height: 1.1;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.nav-announcement__marquee {
+    position: relative;
+    overflow: hidden;
+    min-height: 22px;
+}
+
+.nav-announcement__track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: announcement-scroll 12s linear infinite;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.16), 0 0 20px rgba(255, 255, 255, 0.08);
+}
+
+.nav-announcement__track span {
+    padding-right: 2rem;
+}
+
+@keyframes announcement-scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
 /* RGB animated border on click via pseudo-element */
 .main-nav a::before {
     content: "";
