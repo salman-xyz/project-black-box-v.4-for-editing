@@ -418,7 +418,24 @@ document.addEventListener("DOMContentLoaded", () => {
 	const carOutput = document.getElementById("carOutput");
 	const carCopyBtn = document.getElementById("carCopyBtn");
 	const carResetBtn = document.getElementById("carResetBtn");
-	let carTransactionType = "Buying";
+	const fullConfigCheckbox = document.getElementById("fullConfig");
+	const partialConfigCheckbox = document.getElementById("partialConfig");
+
+	fullConfigCheckbox.addEventListener("change", () => {
+		if (fullConfigCheckbox.checked) {
+			partialConfigCheckbox.checked = false;
+		}
+		generateCarAd();
+	});
+
+	partialConfigCheckbox.addEventListener("change", () => {
+		if (partialConfigCheckbox.checked) {
+			fullConfigCheckbox.checked = false;
+		}
+		generateCarAd();
+	});
+
+	let carTransactionType = "Selling";
 
 	const carNames = [
 		"Adder",
@@ -871,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		btn.addEventListener("click", () => {
 			carTransactionBtns.forEach((b) => b.classList.remove("active"));
 			btn.classList.add("active");
-			carTransactionType = btn.dataset.type;
+			carTransactionType = btn.dataset.type.charAt(0).toUpperCase() + btn.dataset.type.slice(1).toLowerCase();
 			carPriceLabel.textContent =
 				carTransactionType === "Buying" ? "Budget" : "Price";
 			generateCarAd();
@@ -944,6 +961,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		]
 			.filter((e) => e.checked)
 			.map((e) => e.text);
+
+		if (extras.includes("turbo kit") && extras.includes("drift kit")) {
+			extras[extras.indexOf("turbo kit")] = "turbo";
+		}
 
 		let extrasText = "";
 		if (extras.length > 0) {
@@ -1026,13 +1047,13 @@ document.addEventListener("DOMContentLoaded", () => {
 		document.getElementById("turboKit").checked = false;
 		document.getElementById("driftKit").checked = false;
 
-		// Reset transaction type to default (Buying)
+		// Reset transaction type to default (Selling)
 		carTransactionBtns.forEach((b) => b.classList.remove("active"));
 		document
-			.querySelector('.car-transaction-btn[data-type="Buying"]')
+			.querySelector('.car-transaction-btn[data-type="Selling"]')
 			.classList.add("active");
-		carTransactionType = "Buying";
-		carPriceLabel.textContent = "Budget";
+		carTransactionType = "Selling";
+		carPriceLabel.textContent = "Price";
 
 		// Hide trading car name group
 		tradingCarNameGroup.classList.add("hidden");
