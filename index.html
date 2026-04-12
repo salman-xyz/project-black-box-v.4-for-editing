@@ -49,6 +49,7 @@
             <a href="#houses" class="nav-link" data-page="house-ads-page">House Ads</a>
             <a href="#items" class="nav-link active" data-page="items-ads-page">Items & Clothing</a>
             <a href="#business" class="nav-link" data-page="business-ads-page">Business Ads</a>
+            <a href="#other-ads" class="nav-link" data-page="other-ads-page">Other Ads</a>
             <a href="#work" class="nav-link" data-page="work-ads-page">Work Ads</a>
             <a href="#dating" class="nav-link" data-page="dating-ads-page">Dating Ads</a>
             <a href="#manager" class="nav-link" data-page="manager-ads-page">Manager</a>
@@ -405,6 +406,91 @@
                             style="background-color: #28a745; color: white;">Copy</button>
                         <button type="button" id="businessResetBtn" class="action-btn btn-reset"
                             style="background-color: #dc3545; color: white;">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: Other Ads Generator -->
+            <div class="container page-content hidden other-page" id="other-ads-page">
+                <div class="header">
+                    <h1><i class="fas fa-glass-cheers"></i> Other Ads Generator</h1>
+                    <p class="subtitle">Party is live. Other categories are under construction.</p>
+                </div>
+                <div class="form-section">
+                    <div class="input-group">
+                        <label>Category</label>
+                        <div class="category-strip">
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Racing">Racing</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Fight Club">Fight Club</button>
+                            <button type="button" class="toggle-btn other-category-btn active" data-category="Party">Party</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Arm Wrestle">Arm Wrestle</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Poker">Poker</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Beach Market">Beach Market</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="License Plate">License Plate</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="SIM Cards">SIM Cards</button>
+                            <button type="button" class="toggle-btn other-category-btn" data-category="Private Stall">Private Stall</button>
+                        </div>
+                    </div>
+                    <div id="otherAdsPartySection">
+                        <div class="input-group">
+                            <label>Event Type</label>
+                            <div class="button-group toggle-switch">
+                                <button type="button" class="toggle-btn other-toggle-btn active" data-mode="house">At House</button>
+                                <button type="button" class="toggle-btn other-toggle-btn" data-mode="location">At Location</button>
+                            </div>
+                        </div>
+                        <div class="input-group" id="houseInputGroup">
+                            <label for="partyHouseNumber">House Number</label>
+                            <input type="text" id="partyHouseNumber" placeholder="e.g. 562" inputmode="numeric" pattern="[0-9]*">
+                            <div id="partyValidationMessage" class="error-message hidden">Only numeric house numbers are allowed.</div>
+                        </div>
+                        <div class="input-group hidden" id="locationInputGroup">
+                            <label for="partyLocationSelect">Select Location</label>
+                            <select id="partyLocationSelect">
+                                <option value="">Choose a location</option>
+                                <option value="Amphitheatre №1">Amphitheatre №1</option>
+                                <option value="Amphitheatre №2">Amphitheatre №2</option>
+                                <option value="Auto Salon">Auto Salon</option>
+                                <option value="Bahama Mamas">Bahama Mamas</option>
+                                <option value="Banham Canyon">Banham Canyon</option>
+                                <option value="Business Center">Business Center</option>
+                                <option value="Capitol">Capitol</option>
+                                <option value="the Casino">the Casino</option>
+                                <option value="Cayo Perico Island">Cayo Perico Island</option>
+                                <option value="Chumash">Chumash</option>
+                                <option value="the Church">the Church</option>
+                                <option value="Del Perro">Del Perro</option>
+                                <option value="Diamond Bar">Diamond Bar</option>
+                                <option value="Downtown Vinewood">Downtown Vinewood</option>
+                                <option value="Eclipse Tower">Eclipse Tower</option>
+                                <option value="El Burro Heights">El Burro Heights</option>
+                                <option value="Fight Club Bar">Fight Club Bar</option>
+                                <option value="Hospital">Hospital</option>
+                                <option value="Sandy Hospital">Sandy Hospital</option>
+                                <option value="Legion Square">Legion Square</option>
+                                <option value="LifeInvader">LifeInvader</option>
+                                <option value="Little Seoul">Little Seoul</option>
+                                <option value="Mirror Park">Mirror Park</option>
+                                <option value="Richards Majestic">Richards Majestic</option>
+                                <option value="Richman">Richman</option>
+                                <option value="Rockford Hills">Rockford Hills</option>
+                                <option value="Pacific Bluffs Country Club">Pacific Bluffs Country Club</option>
+                                <option value="Paleto Bay">Paleto Bay</option>
+                                <option value="Pillbox Hill">Pillbox Hill</option>
+                                <option value="Postal">Postal</option>
+                                <option value="Rancho">Rancho</option>
+                            </select>
+                        </div>
+                        <div class="preview-panel">
+                            <div class="preview-header">
+                                <span>Live Preview</span>
+                                <button type="button" id="partyCopyBtn" class="action-btn btn-copy disabled" disabled>Copy Ad</button>
+                            </div>
+                            <div id="partyPreview" class="output-area preview-text">Party at house №???.</div>
+                        </div>
+                    </div>
+                    <div id="otherAdsUnderConstruction" class="other-construction hidden">
+                        <div class="other-construction__message">🚧 This category is under construction</div>
                     </div>
                 </div>
             </div>

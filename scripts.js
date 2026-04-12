@@ -3563,3 +3563,112 @@ document.addEventListener("DOMContentLoaded", () => {
 	renderServices();
 	renderCart();
 });
+document.addEventListener("DOMContentLoaded", () => {
+	const categoryButtons = document.querySelectorAll(".other-category-btn");
+	const modeButtons = document.querySelectorAll(".other-toggle-btn");
+	const partySection = document.getElementById("otherAdsPartySection");
+	const constructionSection = document.getElementById("otherAdsUnderConstruction");
+	const houseInputGroup = document.getElementById("houseInputGroup");
+	const locationInputGroup = document.getElementById("locationInputGroup");
+	const partyHouseNumber = document.getElementById("partyHouseNumber");
+	const partyLocationSelect = document.getElementById("partyLocationSelect");
+	const partyPreview = document.getElementById("partyPreview");
+	const partyCopyBtn = document.getElementById("partyCopyBtn");
+	const partyValidationMessage = document.getElementById("partyValidationMessage");
+
+	let activeCategory = "Party";
+	let activeMode = "house";
+
+	function setActiveCategory(selectedButton) {
+		categoryButtons.forEach((button) => {
+			button.classList.toggle("active", button === selectedButton);
+		});
+		activeCategory = selectedButton.dataset.category;
+		partySection.classList.toggle("hidden", activeCategory !== "Party");
+		constructionSection.classList.toggle("hidden", activeCategory === "Party");
+		updatePreview();
+	}
+
+	function switchMode(mode) {
+		activeMode = mode;
+		modeButtons.forEach((button) => {
+			button.classList.toggle("active", button.dataset.mode === mode);
+		});
+		houseInputGroup.classList.toggle("hidden", mode !== "house");
+		locationInputGroup.classList.toggle("hidden", mode !== "location");
+		partyValidationMessage.classList.add("hidden");
+		updatePreview();
+	}
+
+	function validateHouseValue(value) {
+		return /^\d+$/.test(value);
+	}
+
+	function updatePreview() {
+		let previewText = "Party at house №???.";
+		let valid = false;
+
+		if (activeCategory !== "Party") {
+			previewText = "🚧 This category is under construction";
+		} else if (activeMode === "house") {
+			const houseNumber = partyHouseNumber.value.trim();
+			if (!houseNumber) {
+				previewText = "Party at house №???.";
+			} else if (validateHouseValue(houseNumber)) {
+				previewText = `Party at house №${houseNumber}.`;
+				valid = true;
+			} else {
+				previewText = "Party at house №???.";
+				partyValidationMessage.classList.remove("hidden");
+			}
+		} else {
+			const locationValue = partyLocationSelect.value;
+			if (locationValue) {
+				previewText = `Party at ${locationValue}.`;
+				valid = true;
+			} else {
+				previewText = "Party at house №???.";
+			}
+		}
+
+		partyPreview.textContent = previewText;
+		partyCopyBtn.disabled = !valid;
+		partyCopyBtn.classList.toggle("disabled", !valid);
+	}
+
+	categoryButtons.forEach((button) => {
+		button.addEventListener("click", () => setActiveCategory(button));
+	});
+
+	modeButtons.forEach((button) => {
+		button.addEventListener("click", () => switchMode(button.dataset.mode));
+	});
+
+	partyHouseNumber.addEventListener("input", (event) => {
+		const rawValue = event.target.value;
+		const digitsOnly = rawValue.replace(/\D/g, "");
+		if (rawValue !== digitsOnly) {
+			event.target.value = digitsOnly;
+		}
+		partyValidationMessage.classList.add("hidden");
+		updatePreview();
+	});
+
+	partyLocationSelect.addEventListener("change", updatePreview);
+
+	partyCopyBtn.addEventListener("click", () => {
+		if (partyCopyBtn.disabled) return;
+		navigator.clipboard.writeText(partyPreview.textContent.trim()).then(() => {
+			partyCopyBtn.textContent = "Copied";
+			setTimeout(() => {
+				partyCopyBtn.textContent = "Copy Ad";
+			}, 1200);
+		}).catch(() => {
+			console.warn("Clipboard write failed.");
+		});
+	});
+
+	partySection.classList.remove("hidden");
+	constructionSection.classList.add("hidden");
+	switchMode("house");
+});
