@@ -1351,7 +1351,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		"copper",
 		"dice",
 		"fish",
-		"fuel for resource extraction",
 		"milk",
 		"salmon",
 		"orca",
@@ -2458,6 +2457,8 @@ document.addEventListener("DOMContentLoaded", () => {
 						if (autoPlural) {
 							if (name.includes("container")) {
 								name = name.replace("container", "containers");
+							} else if (name.toLowerCase() === "fuel for resource extraction") {
+								name = name.replace(/fuel/i, match => match + "s");
 							} else if (!name.toLowerCase().endsWith("s")) {
 								name += "s";
 							}
