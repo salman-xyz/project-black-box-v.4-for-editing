@@ -337,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 
 	// Autocomplete utility
-	function setupAutocomplete(inputElement, suggestionsElement, dataList) {
+	window.setupAutocomplete = function setupAutocomplete(inputElement, suggestionsElement, dataList) {
 		const renderSuggestions = () => {
 			const value = inputElement.value.toLowerCase();
 			suggestionsElement.innerHTML = "";
@@ -3613,6 +3613,22 @@ document.addEventListener("DOMContentLoaded", () => {
 	const partyPreview = document.getElementById("partyPreview");
 	const partyCopyBtn = document.getElementById("partyCopyBtn");
 	const partyValidationMessage = document.getElementById("partyValidationMessage");
+	const partyLocationSuggestions = document.getElementById("partyLocationSuggestions");
+
+	const partyLocations = [
+		"Amphitheatre №1", "Amphitheatre №2", "Auto Salon", "Bahama Mamas", 
+		"Banham Canyon", "Business Center", "Capitol", "the Casino", 
+		"Cayo Perico Island", "Chumash", "the Church", "Del Perro", 
+		"Diamond Bar", "Downtown Vinewood", "Eclipse Tower", "El Burro Heights", 
+		"Fight Club Bar", "Hospital", "Sandy Hospital", "Legion Square", 
+		"LifeInvader", "Little Seoul", "Mirror Park", "Richards Majestic", 
+		"Richman", "Rockford Hills", "Pacific Bluffs Country Club", "Paleto Bay", 
+		"Pillbox Hill", "Postal", "Rancho", "the beach"
+	];
+
+	if (window.setupAutocomplete && partyLocationSelect && partyLocationSuggestions) {
+		window.setupAutocomplete(partyLocationSelect, partyLocationSuggestions, partyLocations);
+	}
 
 	let activeCategory = "Party";
 	let activeMode = "house";
@@ -3693,6 +3709,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 
 	partyLocationSelect.addEventListener("change", updatePreview);
+	partyLocationSelect.addEventListener("input", updatePreview);
 
 	partyCopyBtn.addEventListener("click", () => {
 		if (partyCopyBtn.disabled) return;
