@@ -338,29 +338,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	// Autocomplete utility
 	function setupAutocomplete(inputElement, suggestionsElement, dataList) {
-		inputElement.addEventListener("input", () => {
+		const renderSuggestions = () => {
 			const value = inputElement.value.toLowerCase();
 			suggestionsElement.innerHTML = "";
-			if (!value) {
-				suggestionsElement.classList.add("hidden");
-				return;
-			}
-			const filtered = dataList.filter((item) =>
-				item.toLowerCase().includes(value)
-			);
+
+			const currentDataList = typeof dataList === "function" ? dataList() : dataList;
+
+			const filtered = value
+				? currentDataList.filter((item) => item.toLowerCase().includes(value))
+				: currentDataList;
+
 			if (filtered.length > 0) {
 				suggestionsElement.classList.remove("hidden");
-				filtered.forEach((item) => {
+				// Limit to 100 to prevent performance issues with huge lists
+				const itemsToShow = filtered.slice(0, 100);
+				itemsToShow.forEach((item) => {
 					const div = document.createElement("div");
 					div.textContent = item;
-					div.addEventListener("click", () => {
+					div.addEventListener("click", (e) => {
 						inputElement.value = item;
 						suggestionsElement.classList.add("hidden");
 						suggestionsElement.innerHTML = "";
 
-						// *** BUG FIX ***
 						// Manually dispatch an 'input' event to trigger the ad generator
-						// after selecting a suggestion.
 						const event = new Event("input", {
 							bubbles: true,
 							cancelable: true,
@@ -372,7 +372,14 @@ document.addEventListener("DOMContentLoaded", () => {
 			} else {
 				suggestionsElement.classList.add("hidden");
 			}
+		};
+
+		inputElement.addEventListener("input", renderSuggestions);
+
+		inputElement.addEventListener("focus", () => {
+			renderSuggestions();
 		});
+
 		document.addEventListener("click", (e) => {
 			if (e.target !== inputElement) {
 				suggestionsElement.classList.add("hidden");
@@ -2246,64 +2253,80 @@ document.addEventListener("DOMContentLoaded", () => {
 	function createItemRow(isFirst = false) {
 		const rowId = `item-${Date.now()}-${Math.random()}`;
 		const row = document.createElement("div");
-		row.className = "item-row";
+		row.className = `item-row ${currentCategory === 'clothing' ? 'clothing-mode' : ''}`;
 		row.id = rowId;
-
-		let colorOptions =
-			`<option value="">Color</option>` +
-			colors
-				.map((c) => `<option value="${c.toLowerCase()}">${c}</option>`)
-				.join("");
 
 		row.innerHTML = `
             <div class="item-row-grid">
-                <div class="item-left-column">
-                    <div class="autocomplete-container">
-                        <input type="text" class="item-name" placeholder="${currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name'}">
-                        <div class="autocomplete-suggestions hidden"></div>
-                    </div>
-                    <input type="text" class="qty-input" placeholder="Qty">
+                <div class="autocomplete-container item-name-container">
+                    <input type="text" class="item-name" placeholder="${currentCategory === 'clothing' ? 'Clothing Name' : 'Item Name'}">
+                    <div class="autocomplete-suggestions hidden"></div>
                 </div>
-                <div class="item-right-column">
-                    <button type="button" class="pluralize-btn ${currentCategory === 'clothing' ? 'hidden' : ''}">Pluralize(s)</button>
-                    <select class="item-type-select">
-                        <option value="">Type</option>
-                    </select>
+                <input type="text" class="qty-input" placeholder="Qty">
+                <div class="autocomplete-container color-autocomplete-container">
+                    <input type="text" class="item-color-select" placeholder="Color" autocomplete="off">
+                    <div class="autocomplete-suggestions hidden"></div>
                 </div>
+                <div class="autocomplete-container type-autocomplete-container">
+                    <input type="text" class="item-type-select" placeholder="Type" autocomplete="off">
+                    <div class="autocomplete-suggestions hidden"></div>
+                </div>
+                <button type="button" class="pluralize-btn ${currentCategory === 'clothing' ? 'hidden' : ''}">Pluralize(s)</button>
+                ${!isFirst
+				? `<button type="button" class="remove-item-btn item-remove-icon">&times;</button>`
+				: `<div class="first-spacer" style="width: 32px;"></div>`
+			}
             </div>
             <div class="clothing-options ${currentCategory === 'items' ? 'hidden' : ''}">
-                <select class="item-color-select" style="width: 110px;">
-                    ${colorOptions}
-                </select>
                 <div class="gender-options">
                     <div class="checkbox-item"><input type="radio" id="g-none-${rowId}" name="gender-${rowId}" class="item-gender" value="" checked><label for="g-none-${rowId}">Default</label></div>
                     <div class="checkbox-item"><input type="radio" id="g-men-${rowId}" name="gender-${rowId}" class="item-gender" value="for men"><label for="g-men-${rowId}">Men</label></div>
                     <div class="checkbox-item"><input type="radio" id="g-women-${rowId}" name="gender-${rowId}" class="item-gender" value="for women"><label for="g-women-${rowId}">Women</label></div>
                 </div>
             </div>
-            ${!isFirst
-				? `<button type="button" class="remove-item-btn">&times;</button>`
-				: ""
-			}
         `;
 
 		const nameInput = row.querySelector(".item-name");
 		const suggestionsDiv = row.querySelector(".autocomplete-suggestions");
-		const typeSelect = row.querySelector(".item-type-select");
+		const typeInput = row.querySelector(".item-type-select");
+		const typeSuggestionsDiv = row.querySelector(".type-autocomplete-container .autocomplete-suggestions");
 		const pluralizeBtn = row.querySelector(".pluralize-btn");
+		const colorInput = row.querySelector(".item-color-select");
+		const colorSuggestionsDiv = row.querySelector(".color-autocomplete-container .autocomplete-suggestions");
+
+		colorInput.addEventListener("change", generateItemAd);
+		colorInput.addEventListener("input", generateItemAd);
+		typeInput.addEventListener("change", generateItemAd);
+		typeInput.addEventListener("input", generateItemAd);
+
+		const getTypeSuggestions = () => {
+			const normalizedItemName = nameInput.value.toLowerCase().trim();
+			if (itemTypeRestrictions[normalizedItemName]) {
+				return itemTypeRestrictions[normalizedItemName].map((num) => `Type ${num}`);
+			}
+			return Array.from({ length: 40 }, (_, i) => `Type ${i + 1}`);
+		};
 
 		setupAutocomplete(nameInput, suggestionsDiv, itemSuggestionsList);
-
-		populateTypeDropdown(typeSelect, "");
+		setupAutocomplete(colorInput, colorSuggestionsDiv, colors);
+		setupAutocomplete(typeInput, typeSuggestionsDiv, getTypeSuggestions);
 
 		nameInput.addEventListener("input", () => {
-			populateTypeDropdown(typeSelect, nameInput.value);
+			// Validate if the current type is still valid for the new item name
+			const currentValue = typeInput.value.trim();
+			if (currentValue) {
+				const validTypes = getTypeSuggestions();
+				if (!validTypes.includes(currentValue)) {
+					typeInput.value = "";
+					generateItemAd();
+				}
+			}
 		});
 
 		if (pluralizeBtn) {
 			pluralizeBtn.addEventListener("click", () => {
-				pluralizeBtn.classList.toggle("active");
-				pluralizeBtn.setAttribute("aria-pressed", pluralizeBtn.classList.contains("active"));
+				const isManual = pluralizeBtn.dataset.manualPlural === "true";
+				pluralizeBtn.dataset.manualPlural = !isManual;
 				generateItemAd();
 			});
 		}
@@ -2437,12 +2460,15 @@ document.addEventListener("DOMContentLoaded", () => {
 					const qty = row.querySelector(".qty-input").value.trim();
 					const itemType = row.querySelector(".item-type-select")?.value;
 					const pluralizeBtn = row.querySelector(".pluralize-btn");
-                    const forcePlural = pluralizeBtn
-                        ? pluralizeBtn.classList.contains("active")
-                        : row.querySelector(".force-plural-cb")?.checked;
+					const forcePlural = pluralizeBtn
+						? pluralizeBtn.dataset.manualPlural === "true"
+						: row.querySelector(".force-plural-cb")?.checked;
+
+					// Color Logic
+					const colorRaw = row.querySelector(".item-color-select")?.value;
+					const colorVal = colorRaw ? colorRaw.toLowerCase() + " " : "";
 
 					// Clothing-specific fields
-					const color = row.querySelector(".item-color-select")?.value;
 					const gender = row.querySelector(".item-gender:checked")?.value;
 
 					if (!name) return null;
@@ -2454,6 +2480,16 @@ document.addEventListener("DOMContentLoaded", () => {
 						const inBulkSelected = document.getElementById("inBulk")?.checked;
 						const autoPlural = !isUncountable && (forcePlural || inBulkSelected || (!isNaN(parsedQty) && parsedQty > 1));
 
+						if (pluralizeBtn) {
+							if (autoPlural) {
+								pluralizeBtn.classList.add("active");
+								pluralizeBtn.setAttribute("aria-pressed", "true");
+							} else {
+								pluralizeBtn.classList.remove("active");
+								pluralizeBtn.setAttribute("aria-pressed", "false");
+							}
+						}
+
 						if (autoPlural) {
 							if (name.includes("container")) {
 								name = name.replace("container", "containers");
@@ -2463,22 +2499,34 @@ document.addEventListener("DOMContentLoaded", () => {
 								name += "s";
 							}
 						}
-						if (itemType) name += ` of type ${itemType}`;
+						if (itemType) {
+							const formattedType = itemType.toLowerCase().startsWith("type ")
+								? itemType.toLowerCase()
+								: `type ${itemType.toLowerCase()}`;
+							name += ` of ${formattedType}`;
+						}
+
+						let itemStr = colorVal ? `${colorVal}${name}` : name;
 
 						if (qty === "1") {
-							const article = "aeiou".includes(name[0].toLowerCase())
+							const article = "aeiou".includes(itemStr[0].toLowerCase())
 								? "an"
 								: "a";
-							return `${article} ${name}`;
+							return `${article} ${itemStr}`;
 						}
-						return qty ? `${formatQuantity(qty)} ${name}` : name;
+						return qty ? `${formatQuantity(qty)} ${itemStr}` : itemStr;
 					}
 
 					// Handle clothing mode
 					if (currentCategory === 'clothing') {
 						let itemText = qty ? `${formatQuantity(qty)} ` : "";
-						itemText += color ? `${color} ${name}` : name;
-						if (itemType) itemText += ` of type ${itemType}`;
+						itemText += colorVal ? `${colorVal}${name}` : name;
+						if (itemType) {
+							const formattedType = itemType.toLowerCase().startsWith("type ")
+								? itemType.toLowerCase()
+								: `type ${itemType.toLowerCase()}`;
+							itemText += ` of ${formattedType}`;
+						}
 						if (gender) itemText += ` ${gender}`;
 						return itemText.replace(/\s+/g, " ").trim();
 					}
