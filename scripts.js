@@ -2532,11 +2532,22 @@ document.addEventListener("DOMContentLoaded", () => {
 				return;
 			}
 
-			const prices = Array.from(pricingContainer.children).map((row) => {
-				const price = row.querySelector(".price-input")?.value.trim();
-				const isEach = row.querySelector(".each-cb")?.checked;
-				let formatted = formatPrice(price);
-				if (isEach) formatted += " each";
+			const rawPrices = Array.from(pricingContainer.children)
+				.filter((_, index) => {
+					const itemName = itemsContainer.children[index]?.querySelector(".item-name")?.value.trim();
+					return !!itemName;
+				})
+				.map((row) => {
+					const price = row.querySelector(".price-input")?.value.trim();
+					const isEach = row.querySelector(".each-cb")?.checked;
+					return { formatted: formatPrice(price), isEach };
+				});
+
+			const allEach = rawPrices.length > 1 && rawPrices.every(p => p.isEach);
+
+			const prices = rawPrices.map(p => {
+				let formatted = p.formatted;
+				if (p.isEach && !allEach) formatted += " each";
 				return formatted;
 			});
 
@@ -2552,19 +2563,23 @@ document.addEventListener("DOMContentLoaded", () => {
 				itemTransactionType === "Buying" ? "Budget" : "Price";
 
 			if (items.length > 1 && respectivelyCheckbox.checked) {
+				let joinedPrices = joinWithAnd(prices);
+				if (allEach) joinedPrices += " each";
 				ad = `${transaction} ${joinWithAnd(
 					items
-				)}. ${priceLabel}: ${joinWithAnd(prices)} respectively.`;
+				)}. ${priceLabel}: ${joinedPrices} respectively.`;
 			} else {
 				ad = `${transaction} ${joinWithAnd(items)}`;
 				if (inBulkCheckbox.checked) ad += " in bulk";
 				ad += `. ${priceLabel}: `;
 
-				const combinedPriceText = joinWithAnd(
+				let combinedPriceText = joinWithAnd(
 					prices.filter(
 						(p) => p !== "Negotiable" || prices.length === 1
 					)
 				);
+				if (allEach && combinedPriceText && combinedPriceText !== "Negotiable") combinedPriceText += " each";
+				
 				const finalPrice = combinedPriceText || "Negotiable";
 				ad += finalPrice;
 
