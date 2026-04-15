@@ -1027,9 +1027,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 
 		if (
-			formattedPrice.includes("Million") ||
+			(formattedPrice.includes("Million") ||
 			formattedPrice.includes("Billion") ||
-			formattedPrice === "Negotiable"
+			formattedPrice === "Negotiable") &&
+			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
 		}
@@ -1254,10 +1255,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		ad += ` ${priceLabel}: ${formattedPrice}`;
 
 		if (
-			formattedPrice.includes("Million") ||
+			(formattedPrice.includes("Million") ||
 			formattedPrice.includes("Billion") ||
 			formattedPrice === "Negotiable" ||
-			formattedPrice.includes("per")
+			formattedPrice.includes("per")) &&
+			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
 		}
@@ -2567,10 +2569,11 @@ document.addEventListener("DOMContentLoaded", () => {
 				ad += finalPrice;
 
 				if (
-					finalPrice.includes("Million") ||
+					(finalPrice.includes("Million") ||
 					finalPrice.includes("Billion") ||
 					finalPrice.includes("Negotiable") ||
-					finalPrice.includes("each")
+					finalPrice.includes("each")) &&
+					!/\d$/.test(finalPrice.trim())
 				) {
 					ad += ".";
 				}
@@ -2817,9 +2820,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		ad += `. ${priceLabel}: ${formattedPrice}`;
 
 		if (
-			formattedPrice.includes("Million") ||
+			(formattedPrice.includes("Million") ||
 			formattedPrice.includes("Billion") ||
-			formattedPrice === "Negotiable"
+			formattedPrice === "Negotiable") &&
+			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
 		}
@@ -2957,11 +2961,12 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 
 		if (
-			formattedSalary.includes("Million") ||
+			(formattedSalary.includes("Million") ||
 			formattedSalary.includes("Billion") ||
 			formattedSalary === "Negotiable" ||
 			perDayCheckbox.checked ||
-			perHourCheckbox.checked
+			perHourCheckbox.checked) &&
+			!/\d$/.test(formattedSalary.trim())
 		) {
 			ad += ".";
 		}
