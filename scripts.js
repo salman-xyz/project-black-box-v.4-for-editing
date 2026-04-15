@@ -2444,7 +2444,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		} else {
 			let transaction = itemTransactionType;
 			const items = Array.from(itemsContainer.children)
-				.map((row) => {
+				.map((row, index) => {
 					let name = row.querySelector(".item-name").value.trim();
 					const qty = row.querySelector(".qty-input").value.trim();
 					const itemType = row.querySelector(".item-type-select")?.value;
@@ -2467,7 +2467,8 @@ document.addEventListener("DOMContentLoaded", () => {
 						const parsedQty = parseFloat(qty.replace(/\./g, ""));
 						const isUncountable = uncountableItems.includes(name.toLowerCase().trim());
 						const inBulkSelected = document.getElementById("inBulk")?.checked;
-						const autoPlural = !isUncountable && (forcePlural || inBulkSelected || (!isNaN(parsedQty) && parsedQty > 1));
+						const eachSelected = pricingContainer.children[index]?.querySelector(".each-cb")?.checked;
+						const autoPlural = !isUncountable && (forcePlural || inBulkSelected || eachSelected || (!isNaN(parsedQty) && parsedQty > 1));
 
 						if (pluralizeBtn) {
 							if (autoPlural) {
