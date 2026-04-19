@@ -1375,6 +1375,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"medium quality pickaxe",
 		"low quality pickaxe",
 		"obsidian",
+		"fuel for resource extraction",
 	];
 
 	// Function to populate type dropdown based on item
@@ -2485,8 +2486,6 @@ document.addEventListener("DOMContentLoaded", () => {
 						if (autoPlural) {
 							if (name.includes("container")) {
 								name = name.replace("container", "containers");
-							} else if (name.toLowerCase() === "fuel for resource extraction") {
-								name = name.replace(/fuel/i, match => match + "s");
 							} else if (!name.toLowerCase().endsWith("s")) {
 								name += "s";
 							}
