@@ -1028,8 +1028,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		if (
 			(formattedPrice.includes("Million") ||
-			formattedPrice.includes("Billion") ||
-			formattedPrice === "Negotiable") &&
+				formattedPrice.includes("Billion") ||
+				formattedPrice === "Negotiable") &&
 			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
@@ -1256,9 +1256,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		if (
 			(formattedPrice.includes("Million") ||
-			formattedPrice.includes("Billion") ||
-			formattedPrice === "Negotiable" ||
-			formattedPrice.includes("per")) &&
+				formattedPrice.includes("Billion") ||
+				formattedPrice === "Negotiable" ||
+				formattedPrice.includes("per")) &&
 			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
@@ -2240,6 +2240,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"HaHaHa set crossbody bag skin",
 		"LW new sample branded neon pants",
 		"Cubic Friend paired set backpack skin",
+		"sweet sheep fur backpack skin",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -2578,15 +2579,15 @@ document.addEventListener("DOMContentLoaded", () => {
 					)
 				);
 				if (allEach && combinedPriceText && combinedPriceText !== "Negotiable") combinedPriceText += " each";
-				
+
 				const finalPrice = combinedPriceText || "Negotiable";
 				ad += finalPrice;
 
 				if (
 					(finalPrice.includes("Million") ||
-					finalPrice.includes("Billion") ||
-					finalPrice.includes("Negotiable") ||
-					finalPrice.includes("each")) &&
+						finalPrice.includes("Billion") ||
+						finalPrice.includes("Negotiable") ||
+						finalPrice.includes("each")) &&
 					!/\d$/.test(finalPrice.trim())
 				) {
 					ad += ".";
@@ -2835,8 +2836,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		if (
 			(formattedPrice.includes("Million") ||
-			formattedPrice.includes("Billion") ||
-			formattedPrice === "Negotiable") &&
+				formattedPrice.includes("Billion") ||
+				formattedPrice === "Negotiable") &&
 			!/\d$/.test(formattedPrice.trim())
 		) {
 			ad += ".";
@@ -2976,10 +2977,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		if (
 			(formattedSalary.includes("Million") ||
-			formattedSalary.includes("Billion") ||
-			formattedSalary === "Negotiable" ||
-			perDayCheckbox.checked ||
-			perHourCheckbox.checked) &&
+				formattedSalary.includes("Billion") ||
+				formattedSalary === "Negotiable" ||
+				perDayCheckbox.checked ||
+				perHourCheckbox.checked) &&
 			!/\d$/.test(formattedSalary.trim())
 		) {
 			ad += ".";
@@ -3636,13 +3637,13 @@ document.addEventListener("DOMContentLoaded", () => {
 	const partyLocationSuggestions = document.getElementById("partyLocationSuggestions");
 
 	const partyLocations = [
-		"Amphitheatre №1", "Amphitheatre №2", "Auto Salon", "Bahama Mamas", 
-		"Banham Canyon", "Business Center", "Capitol", "the Casino", 
-		"Cayo Perico Island", "Chumash", "the Church", "Del Perro", 
-		"Diamond Bar", "Downtown Vinewood", "Eclipse Tower", "El Burro Heights", 
-		"Fight Club Bar", "Hospital", "Sandy Hospital", "Legion Square", 
-		"LifeInvader", "Little Seoul", "Mirror Park", "Richards Majestic", 
-		"Richman", "Rockford Hills", "Pacific Bluffs Country Club", "Paleto Bay", 
+		"Amphitheatre №1", "Amphitheatre №2", "Auto Salon", "Bahama Mamas",
+		"Banham Canyon", "Business Center", "Capitol", "the Casino",
+		"Cayo Perico Island", "Chumash", "the Church", "Del Perro",
+		"Diamond Bar", "Downtown Vinewood", "Eclipse Tower", "El Burro Heights",
+		"Fight Club Bar", "Hospital", "Sandy Hospital", "Legion Square",
+		"LifeInvader", "Little Seoul", "Mirror Park", "Richards Majestic",
+		"Richman", "Rockford Hills", "Pacific Bluffs Country Club", "Paleto Bay",
 		"Pillbox Hill", "Postal", "Rancho", "the beach"
 	];
 
