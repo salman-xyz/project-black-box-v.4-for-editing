@@ -1792,6 +1792,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"max quality pickaxe",
 		"obsidian",
 		"pet easter bunny",
+		"magma stone",
 		// Clothing suggestions
 		"Abibas suit",
 		"Air Bior pullover sweater",
