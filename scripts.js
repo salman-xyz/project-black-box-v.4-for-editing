@@ -2242,6 +2242,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"LW new sample branded neon pants",
 		"Cubic Friend paired set backpack skin",
 		"sweet sheep fur backpack skin",
+		"royal lottery ticket"
 	];
 
 	function createItemRow(isFirst = false) {
