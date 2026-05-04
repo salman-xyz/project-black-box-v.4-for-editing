@@ -2525,8 +2525,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 					// Handle clothing mode
 					if (currentCategory === 'clothing') {
+						// Custom pluralization for animated accessories in clothing
+						const animatedAccessoryMap = {
+							"animated chick accessory": "animated chick accessories",
+							"animated fire ring accessory": "animated fire ring accessories",
+							"animated lightning charge accessory": "animated lightning charge accessories"
+						};
+						let pluralizedName = name;
+						const lowerName = name.toLowerCase();
+						const parsedQty = parseFloat(qty.replace(/\./g, ""));
+						if (animatedAccessoryMap[lowerName] && !isNaN(parsedQty) && parsedQty > 1) {
+							pluralizedName = animatedAccessoryMap[lowerName];
+						}
 						let itemText = qty ? `${formatQuantity(qty)} ` : "";
-						itemText += colorVal ? `${colorVal}${name}` : name;
+						itemText += colorVal ? `${colorVal}${pluralizedName}` : pluralizedName;
 						if (itemType) {
 							const formattedType = itemType.toLowerCase().startsWith("type ")
 								? itemType.toLowerCase()
