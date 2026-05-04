@@ -2242,7 +2242,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"LW new sample branded neon pants",
 		"Cubic Friend paired set backpack skin",
 		"sweet sheep fur backpack skin",
-		"royal lottery ticket"
+		"royal lottery ticket",
+		"animated fire ring accessory",
+		"animated chick accessory",
+		"animated lightning charge accessory",
 	];
 
 	function createItemRow(isFirst = false) {
@@ -2487,7 +2490,16 @@ document.addEventListener("DOMContentLoaded", () => {
 						}
 
 						if (autoPlural) {
-							if (name.includes("container")) {
+							// Custom pluralization for animated accessories
+							const animatedAccessoryMap = {
+								"animated chick accessory": "animated chick accessories",
+								"animated fire ring accessory": "animated fire ring accessories",
+								"animated lightning charge accessory": "animated lightning charge accessories"
+							};
+							const lowerName = name.toLowerCase();
+							if (animatedAccessoryMap[lowerName]) {
+								name = animatedAccessoryMap[lowerName];
+							} else if (name.includes("container")) {
 								name = name.replace("container", "containers");
 							} else if (!name.toLowerCase().endsWith("s")) {
 								name += "s";
@@ -2720,6 +2732,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"Pumpkin Plantation",
 		"Mandarin Plantation",
 		"Cowshed",
+		"Luna Amusement Park",
 	];
 	const businessLocations = [
 		"in Vespucci Canals",
