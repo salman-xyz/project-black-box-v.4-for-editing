@@ -1793,6 +1793,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		"obsidian",
 		"pet easter bunny",
 		"magma stone",
+		"Airhorn",
 		// Clothing suggestions
 		"Abibas suit",
 		"Air Bior pullover sweater",
@@ -2246,6 +2247,10 @@ document.addEventListener("DOMContentLoaded", () => {
 		"animated fire ring accessory",
 		"animated chick accessory",
 		"animated lightning charge accessory",
+		"sports shoe bag skin",
+		"animated unicorn wings",
+		"animated toy fish accessory",
+		"animated crown of shining runes accessory",
 	];
 
 	function createItemRow(isFirst = false) {
