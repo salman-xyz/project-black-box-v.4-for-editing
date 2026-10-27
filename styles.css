@@ -2181,6 +2181,12 @@ button {
     gap: 20px;
 }
 
+.grid-3-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+}
+
 /* --- DATING ADS SPECIFIC STYLES --- */
 .custom-select-container {
     position: relative;
@@ -2371,7 +2377,8 @@ button {
         gap: 10px;
     }
 
-    .grid-2-col {
+    .grid-2-col,
+    .grid-3-col {
         grid-template-columns: 1fr;
         gap: 15px;
     }
@@ -2452,7 +2459,8 @@ button {
         padding: 14px;
     }
 
-    .grid-2-col {
+    .grid-2-col,
+    .grid-3-col {
         grid-template-columns: 1fr;
         gap: 15px;
     }
